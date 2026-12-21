@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="th" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hybrid 12W" />
+  <title>Hybrid Athlete 12W — ตารางฝึก & โภชนาการ 3 เดือน</title>
+
+  <!-- Fonts: Inter + Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['Inter', '"Noto Sans Thai"', 'sans-serif']
+          },
+          colors: {
+            navy: { 800: '#1B2A4A', 900: '#0F172A', 950: '#090F1E' },
+            tealbrand: { 500: '#14B8A6', 600: '#0D9488', 700: '#0F766E' },
+            ember: { 500: '#EA580C', 600: '#C2410C' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- D3.js for Charts & Tone.js for Rest Timer Sound -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlide 0.2s ease-out; }
+    @media print {
+      header, nav, #timerBar, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen pb-24 sm:pb-10 transition-colors duration-200">
+
+  <!-- ==================== CLEAN TOP HEADER (Original Simple Aesthetic) ==================== -->
+  <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Clickable Brand + Profile Info -->
+      <button id="btnOpenProfile" type="button" title="แตะเพื่อแก้ไขข้อมูลส่วนตัวและคำนวณแผน" class="group flex items-center gap-3 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-slate-800/70 active:scale-[0.99] transition focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-tealbrand-500 to-ember-500 flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate leading-tight">Hybrid Athlete 12W</h1>
+            <svg class="w-3.5 h-3.5 text-teal-400 shrink-0 opacity-75 group-hover:opacity-100 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          </div>
+          <p id="headerSub" class="text-xs text-slate-300 truncate">เต้ย • 105 กก. / 180 ซม. • ตื่น 04:00 • ซ้อม 17:30</p>
+        </div>
+      </button>
+
+      <!-- Clean Right Controls (Timer + Dark Mode Only) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnToggleTimerBar" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-teal-300 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="headerTimerText" class="font-display tabular-nums">01:30</span>
+        </button>
+
+        <button id="btnTheme" type="button" aria-label="สลับโหมดสี" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 active:scale-95 transition">
+          <svg id="iconSun" class="w-4 h-4 hidden text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden sm:block border-t border-slate-800/80 bg-navy-900">
+      <div class="max-w-4xl mx-auto px-4 flex gap-1">
+        <button data-nav="workout" type="button" class="nav-desktop px-4 py-2.5 text-sm font-bold border-b-2 transition">🏋️ ฝึกวันนี้</button>
+        <button data-nav="dashboard" type="button" class="nav-desktop px-4 py-2.5 text-sm font-bold border-b-2 transition">📊 กราฟผล</button>
+        <button data-nav="nutrition" type="button" class="nav-desktop px-4 py-2.5 text-sm font-bold border-b-2 transition">🥗 โภชนาการ</button>
+        <button data-nav="guide" type="button" class="nav-desktop px-4 py-2.5 text-sm font-bold border-b-2 transition">📘 คู่มือ &amp; ตั้งค่า</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== COLLAPSIBLE REST TIMER BAR ==================== -->
+  <div id="timerBar" class="hidden sticky top-[64px] sm:top-[106px] z-20 bg-slate-900 text-white border-b border-slate-700 shadow-lg animate-in">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="timerDisplay" class="font-display text-2xl font-extrabold tabular-nums text-teal-400">01:30</span>
+        <div class="flex gap-1">
+          <button data-preset="45" type="button" class="timer-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">45วิ</button>
+          <button data-preset="60" type="button" class="timer-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">60วิ</button>
+          <button data-preset="90" type="button" class="timer-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">90วิ</button>
+          <button data-preset="120" type="button" class="timer-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">120วิ</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnTimerStart" type="button" class="px-3.5 py-1.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-xs font-bold active:scale-95 transition">เริ่มจับเวลา</button>
+        <button id="btnTimerReset" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold active:scale-95 transition">รีเซ็ต</button>
+        <button id="btnTimerClose" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== VIEW 1: WORKOUT CHECKLIST ==================== -->
+    <section id="view-workout" class="app-view space-y-4 animate-in">
+      <!-- Week Selector & Phase Banner -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btnPrevWeek" type="button" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+
+          <div class="flex-1 text-center min-w-0">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <select id="weekSelect" class="bg-transparent text-base sm:text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none cursor-pointer"></select>
+              <span id="phaseBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-tealbrand-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">เฟส 1</span>
+            </div>
+            <p id="phaseTitle" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">ปลุกเส้นเอ็น &amp; ปรับฐานความแข็งแรง</p>
+          </div>
+
+          <button id="btnNextWeek" type="button" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+
+        <!-- Weekly Progress Bar -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <span>ความคืบหน้าสัปดาห์นี้</span>
+            <span id="weekProgressLabel" class="text-tealbrand-700 dark:text-teal-300 font-bold">0 / 0 ท่า (0%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="weekProgressBar" class="h-full rounded-full bg-gradient-to-r from-tealbrand-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Selector Pills -->
+      <div id="dayPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Day Toolbar: Express 30-Min Toggle + Add Custom Exercise -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="min-w-0">
+          <h2 id="dayHeading" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">วันจันทร์ — นินจา</h2>
+          <p id="daySubheading" class="text-xs text-slate-500 dark:text-slate-400 truncate">Agility, Speed &amp; Footwork</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnExpressToggle" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95">
+            ⚡ โหมด 30 นาที
+          </button>
+          <button id="btnOpenCustomEx" type="button" class="px-3 py-2 rounded-xl bg-navy-900 dark:bg-tealbrand-600 hover:opacity-90 text-white text-xs font-bold active:scale-95 transition">
+            + เพิ่มท่าเอง
+          </button>
+        </div>
+      </div>
+
+      <!-- RAMP Warm-up Accordion -->
+      <div id="rampCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <button id="btnToggleRamp" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">RAMP</span>
+            <span class="text-sm font-bold">วอร์มอัพ 8–10 นาทีก่อนซ้อม</span>
+            <span id="rampCount" class="text-xs text-slate-500 dark:text-slate-400">(0/4)</span>
+          </div>
+          <svg id="rampChevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+        <div id="rampBody" class="hidden px-4 pb-3.5 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-2"></div>
+      </div>
+
+      <!-- Exercise Checklist Container -->
+      <div id="exerciseList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD & CHARTS ==================== -->
+    <section id="view-dashboard" class="app-view hidden space-y-4 animate-in">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold">แดชบอร์ดพัฒนาการ 12 สัปดาห์</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">สรุปความสม่ำเสมอ สถิติพละกำลัง และกราฟแนวโน้ม</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnToggleDemo" type="button" class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold active:scale-95 transition">
+            ลองดูกราฟตัวอย่าง (Demo)
+          </button>
+          <button id="btnLogWeekBench" type="button" class="px-3.5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs font-bold active:scale-95 transition">
+            + จดสถิติสัปดาห์
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">ความสม่ำเสมอรวม</p>
+          <p id="kpiPct" class="text-2xl font-extrabold text-tealbrand-600 dark:text-teal-400 font-display mt-1">0.0%</p>
+          <p id="kpiCount" class="text-[11px] text-slate-500 mt-0.5">0 / 0 ท่า</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">น้ำหนักตัวล่าสุด</p>
+          <p id="kpiWeight" class="text-2xl font-extrabold font-display mt-1">105.0 <span class="text-xs font-semibold text-slate-400">กก.</span></p>
+          <p id="kpiWeightDiff" class="text-[11px] text-slate-500 mt-0.5">ตั้งต้น 105.0 กก.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">ความสดเฉลี่ย</p>
+          <p id="kpiReadiness" class="text-2xl font-extrabold text-ember-500 font-display mt-1">-</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">เป้าหมาย ≥ 7.5 / 10</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">ท่าที่เพิ่มเอง</p>
+          <p id="kpiCustom" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 font-display mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">นับรวมในสถิติแล้ว</p>
+        </div>
+      </div>
+
+      <!-- 3-Phase Progress Bars -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">ความคืบหน้าแยกตาม 3 เฟส</h3>
+        <div id="phaseBars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Chart 1: Weekly Completion % -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-sm font-bold">กราฟความสม่ำเสมอรายสัปดาห์ (%)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">เปอร์เซ็นต์ท่าฝึกที่ติ๊กทำสำเร็จในแต่ละสัปดาห์ (W1–W12)</p>
+        <div id="chartCompletion" class="w-full h-52"></div>
+      </div>
+
+      <!-- Chart 2: Strength & Power Benchmarks -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold">กราฟพัฒนาการพละกำลัง (จริง vs เป้าหมาย)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">เส้นประ = เป้าหมาย • เส้นทึบ = สถิติจริงของคุณ</p>
+          </div>
+          <select id="chartBenchMetric" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"></select>
+        </div>
+        <div id="chartBenchmark" class="w-full h-56"></div>
+      </div>
+
+      <!-- Chart 3: Readiness & Agility -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-sm font-bold">กราฟความสดร่างกาย vs ความคม Agility (1–10)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">สีเขียวอมฟ้า = ความสดร่างกาย • สีส้ม = ความคม Agility</p>
+        <div id="chartReadiness" class="w-full h-52"></div>
+      </div>
+
+      <!-- Weekly Benchmark Table -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-sm font-bold mb-3">ตารางสถิติรายสัปดาห์ (แตะแถวเพื่อกรอก/แก้ไข)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead id="benchTableHead"></thead>
+            <tbody id="benchTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: NUTRITION & WATER ==================== -->
+    <section id="view-nutrition" class="app-view hidden space-y-4 animate-in">
+      <!-- Summary & Controls -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="nutrHeading" class="text-base sm:text-lg font-extrabold">แผนโภชนาการรอบวัน</h2>
+            <p id="nutrSub" class="text-xs text-slate-500 dark:text-slate-400">ตื่น 04:00 น. • ซ้อม 17:30–18:30 น. • นอน 21:30 น.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start">
+            <button id="btnNutrHeavy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">วันซ้อมหนัก</button>
+            <button id="btnNutrRest" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">วันเบา/วันพัก</button>
+          </div>
+        </div>
+
+        <!-- Macro Target Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-center">
+            <p class="text-[11px] font-semibold text-slate-500">พลังงาน (kcal)</p>
+            <p id="macroKcal" class="text-base font-extrabold text-navy-900 dark:text-white font-display mt-0.5">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/60 text-center">
+            <p class="text-[11px] font-semibold text-tealbrand-700 dark:text-teal-300">โปรตีน (Protein)</p>
+            <p id="macroProt" class="text-base font-extrabold text-tealbrand-700 dark:text-teal-300 font-display mt-0.5">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 text-center">
+            <p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">คาร์บ (Carbs)</p>
+            <p id="macroCarb" class="text-base font-extrabold text-amber-700 dark:text-amber-300 font-display mt-0.5">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-center">
+            <p class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">ไขมันดี (Fat)</p>
+            <p id="macroFat" class="text-base font-extrabold text-indigo-700 dark:text-indigo-300 font-display mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- 3 Meals vs 2 Meals -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnMeal3" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">
+            🍽️ 3 มื้อหลัก (+ รองท้อง)
+          </button>
+          <button id="btnMeal2" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">
+            ⚡ 2 มื้อหลัก (+ โปรตีนด่วน)
+          </button>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="bg-gradient-to-r from-sky-50 to-teal-50 dark:from-sky-950/40 dark:to-teal-950/40 p-4 rounded-2xl border border-sky-200 dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p id="waterTitle" class="text-sm font-bold text-sky-950 dark:text-sky-200">💧 ตัวนับน้ำดื่มวันนี้ (เป้าหมาย 4.0 ลิตร)</p>
+          <p id="waterSub" class="text-xs text-sky-800/80 dark:text-sky-300/80">จิบเรื่อยๆ ตลอดวัน + เกลือแร่ช่วงซ้อม</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="btnWaterMinus" type="button" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-sky-200 dark:border-slate-700 font-bold text-lg active:scale-95 transition">−</button>
+          <div class="text-center min-w-[78px]">
+            <span id="waterVal" class="font-display text-lg font-extrabold text-sky-900 dark:text-sky-200">0.0 ล.</span>
+          </div>
+          <button id="btnWaterPlus" type="button" class="w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-lg active:scale-95 transition">+</button>
+        </div>
+      </div>
+
+      <!-- Meal Schedule Cards -->
+      <div id="mealList" class="space-y-3"></div>
+
+      <!-- Quick Food Swaps -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">ตัวช่วยสลับเมนู &amp; เติมยอดโปรตีน (หาง่าย)</h3>
+        <div id="foodSwapsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: GUIDE, PROFILE & BACKUP ==================== -->
+    <section id="view-guide" class="app-view hidden space-y-4 animate-in">
+      <!-- Profile & Plan Control Card -->
+      <div class="bg-navy-900 text-white p-5 rounded-2xl shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">ข้อมูลส่วนตัว &amp; จัดการโปรแกรมของคุณ</h2>
+            <p class="text-xs text-slate-300 mt-1">แก้ไขน้ำหนัก ส่วนสูง เวลาตื่น–ซ้อม แนวทางการกิน และอุปกรณ์ที่มี เพื่อคำนวณแผนใหม่ได้ตลอด</p>
+          </div>
+          <button id="btnOpenProfileFromGuide" type="button" class="px-4 py-2.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs sm:text-sm font-bold active:scale-95 transition shrink-0">
+            ✏️ แก้ไขข้อมูลส่วนตัว / คิดแผนใหม่
+          </button>
+        </div>
+
+        <!-- Backup & Export Actions -->
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-800">
+          <button id="btnCopyReport" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700 active:scale-95 transition">📋 คัดลอกสรุปผล</button>
+          <button id="btnExportJSON" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 text-xs font-bold border border-slate-700 active:scale-95 transition">💾 สำรองไฟล์ (.json)</button>
+          <button id="btnImportJSON" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 active:scale-95 transition">📂 กู้คืนไฟล์สำรอง</button>
+          <input id="inputImportJSON" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btnPrint" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700 active:scale-95 transition">🖨️ พิมพ์ / PDF</button>
+          <button id="btnOpenReset" type="button" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 text-xs font-bold border border-rose-800/60 active:scale-95 transition">🔄 รีเซ็ตเริ่มต้น</button>
+        </div>
+      </div>
+
+      <!-- Current Plan Summary -->
+      <div class="bg-teal-50/70 dark:bg-teal-950/30 p-4 rounded-2xl border border-teal-200 dark:border-teal-800/60 space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-md bg-tealbrand-600 text-white text-[11px] font-bold">สรุปแผนปัจจุบัน</span>
+          <span id="planSourceLabel" class="text-xs font-semibold text-tealbrand-700 dark:text-teal-300">แผนมาตรฐาน Hybrid 4 มิติ</span>
+        </div>
+        <p id="coachSummaryText" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- Golden Rules -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 id="rulesHeading" class="text-base font-bold">กฎเหล็ก 4 ข้อในการฝึก</h3>
+        <div id="rulesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+      </div>
+
+      <!-- 3-Month Roadmap -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-base font-bold">โรดแมปพัฒนาการ 3 เดือน (12 สัปดาห์)</h3>
+        <div id="roadmapList" class="space-y-2.5 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex justify-around shadow-lg">
+    <button data-nav="workout" type="button" class="nav-mobile flex flex-col items-center py-1 px-3 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-0.5">🏋️</span><span>ฝึกวันนี้</span>
+    </button>
+    <button data-nav="dashboard" type="button" class="nav-mobile flex flex-col items-center py-1 px-3 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-0.5">📊</span><span>กราฟผล</span>
+    </button>
+    <button data-nav="nutrition" type="button" class="nav-mobile flex flex-col items-center py-1 px-3 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-0.5">🥗</span><span>โภชนาการ</span>
+    </button>
+    <button data-nav="guide" type="button" class="nav-mobile flex flex-col items-center py-1 px-3 rounded-xl text-[11px] font-bold transition">
+      <span class="text-lg leading-none mb-0.5">📘</span><span>คู่มือ</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD CUSTOM EXERCISE ==================== -->
+  <div id="modalCustomEx" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in">
+      <div class="px-5 py-3.5 bg-navy-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">+ เพิ่มท่าฝึกใหม่</h3>
+        <button id="btnCloseCustomEx" type="button" class="p-1 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <form id="formCustomEx" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ชื่อท่าฝึก *</label>
+          <input id="customExName" type="text" required placeholder="เช่น Pull-up, Farmer Walk, Plank" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">อุปกรณ์</label>
+            <input id="customExEquip" type="text" placeholder="เช่น ดัมเบล 20 กก." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เวลาพัก (วินาที)</label>
+            <input id="customExRest" type="number" min="15" max="300" value="60" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เป้าหมาย (เซต x ครั้ง)</label>
+          <input id="customExTarget" type="text" required placeholder="เช่น 3 เซต x 10 ครั้ง" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ทริค / จุดโฟกัส (ไม่บังคับ)</label>
+          <input id="customExCue" type="text" placeholder="เช่น เกร็งแกนกลางลงช้า 2 วิ" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
+          <input id="customExAllWeeks" type="checkbox" class="rounded text-tealbrand-600 w-4 h-4" />
+          <span>เพิ่มท่านี้ยาวตั้งแต่สัปดาห์นี้จนถึง Week 12</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelCustomEx" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs font-bold">บันทึกท่าฝึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: WEEKLY BENCHMARK LOG ==================== -->
+  <div id="modalBench" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in">
+      <div class="px-5 py-3.5 bg-navy-900 text-white flex items-center justify-between">
+        <h3 id="modalBenchTitle" class="text-base font-bold">บันทึกสถิติสัปดาห์ที่ 1</h3>
+        <button id="btnCloseBench" type="button" class="p-1 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <form id="formBench" class="p-5 space-y-3.5">
+        <input id="benchWeekNum" type="hidden" value="1" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">น้ำหนักเฉลี่ย (กก.)</label>
+            <input id="benchWeight" type="number" step="0.1" min="30" max="250" placeholder="105.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ความสดร่างกาย (1–10)</label>
+            <input id="benchReadiness" type="number" step="0.5" min="1" max="10" placeholder="8" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblBench1" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Split Squat (ครั้ง)</label>
+            <input id="benchM1" type="number" min="0" max="200" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label id="lblBench2" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Deficit Push-up (ครั้ง)</label>
+            <input id="benchM2" type="number" min="0" max="200" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblBench3" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">DB Snatch (ครั้ง)</label>
+            <input id="benchM3" type="number" min="0" max="200" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label id="lblBench4" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ที่บีบมือ (กก.)</label>
+            <input id="benchM4" type="number" min="0" max="300" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ความคม Agility &amp; Footwork (1–10)</label>
+          <input id="benchAgility" type="number" step="0.5" min="1" max="10" placeholder="7.5" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelBench" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs font-bold">บันทึกสถิติ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SIMPLE PROFILE & PLAN BUILDER ==================== -->
+  <div id="modalProfile" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in">
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-navy-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">✏️ แก้ไขข้อมูลส่วนตัว &amp; คำนวณโปรแกรม</h3>
+          <p class="text-xs text-slate-300">กรอกข้อมูลของคุณ ระบบจะคำนวณแคลอรี เวลาอาหาร และจัดท่าตามอุปกรณ์ให้ทันที</p>
+        </div>
+        <button id="btnCloseProfile" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <!-- Scrollable Form -->
+      <div id="profileFormWrap" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Live Calculated Summary Strip -->
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-tealbrand-700 dark:text-teal-300">ค่าคำนวณสด (Mifflin-St Jeor)</span>
+            <span id="liveBmi" class="text-slate-500 dark:text-slate-400">BMI 32.4</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700">
+              <p class="text-[10px] text-slate-500">RMR</p>
+              <p id="liveRmr" class="text-sm font-extrabold font-display">2,065</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700">
+              <p class="text-[10px] text-slate-500">TDEE</p>
+              <p id="liveTdee" class="text-sm font-extrabold font-display">3,201</p>
+            </div>
+            <div class="p-2 rounded-xl bg-tealbrand-600 text-white">
+              <p class="text-[10px] text-teal-100">เป้า/วัน</p>
+              <p id="liveKcal" class="text-sm font-extrabold font-display">3,000</p>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700">
+              <p class="text-[10px] text-slate-500">โปรตีน</p>
+              <p id="liveProt" class="text-sm font-extrabold text-tealbrand-700 dark:text-teal-300 font-display">189 ก.</p>
+            </div>
+          </div>
+          <p id="liveWarn" class="hidden text-[11px] font-semibold text-amber-700 dark:text-amber-300"></p>
+        </div>
+
+        <!-- 1. Body Info -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ชื่อ</label>
+            <input id="pName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เพศ</label>
+            <select id="pGender" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">อายุ (ปี)</label>
+            <input id="pAge" type="number" min="15" max="85" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">น้ำหนัก (กก.)</label>
+            <input id="pWeight" type="number" step="0.1" min="35" max="220" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ส่วนสูง (ซม.)</label>
+            <input id="pHeight" type="number" min="120" max="230" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เวลาตื่น</label>
+            <input id="pWake" type="time" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เวลาซ้อม</label>
+            <input id="pWork" type="time" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เวลานอน</label>
+            <input id="pSleep" type="time" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+
+        <!-- 2. Goal, Diet & Calories -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">เป้าหมายหลัก</label>
+            <select id="pGoal" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="fitness_power">รีดความฟิต &amp; พลังระเบิดเต็มร้อย</option>
+              <option value="fat_loss">ลดไขมันแบบยั่งยืน (รักษาแรง/กล้าม)</option>
+              <option value="lean_gain">เพิ่มกล้ามเนื้อ &amp; ความแข็งแรง</option>
+              <option value="mobility_health">เน้นสุขภาพ &amp; ความคล่องตัว</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">แนวทางการกิน</label>
+            <select id="pDiet" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="balanced_thai">อาหารไทยตามสั่ง/ร้านสะดวกซื้อ</option>
+              <option value="home_cook">ทำกินเอง โปรตีนสูงคุมคลีน</option>
+              <option value="lower_carb">คาร์บต่ำ เน้นโปรตีนและผัก</option>
+              <option value="plant_based">มังสวิรัติ / แพลนต์เบส</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">จำนวนมื้อหลัก</label>
+            <select id="pMeals" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="3">3 มื้อหลัก (+ รองท้องก่อนซ้อม)</option>
+              <option value="2">2 มื้อหลัก (+ โปรตีนด่วน)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">กำหนดแคลอรีเอง (เว้นว่าง = คำนวณอัตโนมัติ)</label>
+            <input id="pCustomKcal" type="number" step="50" min="1200" max="6000" placeholder="เช่น 2600" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+
+        <!-- 3. Training Style & Activity -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">รูปแบบการฝึกซ้อม</label>
+            <select id="pStyle" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="hybrid_javelin">Hybrid 4 มิติ + พุ่งแหลน (นินจา/นักรบ/ซามูไร/พลังระเบิด)</option>
+              <option value="upper_lower">สร้างกล้ามสมดุล Upper–Lower (4 วัน)</option>
+              <option value="fullbody_3d">กระชับ Full-Body &amp; ความฟิต (3 วัน)</option>
+              <option value="bodyweight_home">น้ำหนักตัว &amp; อุปกรณ์น้อยที่บ้าน (4 วัน)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">กิจกรรมระหว่างวัน</label>
+            <select id="pActivity" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="sedentary">นั่งโต๊ะ / ขยับน้อย</option>
+              <option value="light">เดินสลับนั่งปานกลาง</option>
+              <option value="moderate">ยืนทำงาน / เดินบ่อย</option>
+              <option value="active">ใช้แรงงาน / แอคทีฟสูง</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Equipment Chips -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">อุปกรณ์ที่มี (แตะเลือกได้เลย)</label>
+          <div id="pEquipChips" class="flex flex-wrap gap-1.5"></div>
+          <input id="pCustomEquip" type="text" placeholder="อุปกรณ์เพิ่มเติม (ถ้ามี) เช่น บาร์โหน, ม้านั่ง, อาหารที่ไม่กิน..." class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2 justify-between shrink-0">
+        <button id="btnApplySmartPlan" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 dark:bg-slate-800 hover:opacity-90 text-white text-xs sm:text-sm font-bold active:scale-95 transition">
+          ⚡ คำนวณ &amp; สร้างแผนทันที (ออฟไลน์)
+        </button>
+        <button id="btnApplyAIPlan" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs sm:text-sm font-bold active:scale-95 transition">
+          ✨ ให้ Gemini AI คิดแผนเฉพาะตัว
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI LOADING OVERLAY ==================== -->
+  <div id="aiLoader" class="hidden fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-xs w-full text-center space-y-3 border border-slate-200 dark:border-slate-700 shadow-2xl">
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-tealbrand-600 flex items-center justify-center">
+        <svg class="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+      </div>
+      <p class="text-sm font-bold">AI กำลังออกแบบแผน 12 สัปดาห์...</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">กำลังปรับตารางฝึกและเวลาอาหารให้พอดีตัวคุณ</p>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM RESET MODAL ==================== -->
+  <div id="modalReset" class="hidden fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 max-w-sm w-full space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <h3 class="text-base font-bold">รีเซ็ตกลับไปเป็นแผนเริ่มต้น?</h3>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">เช็กลิสต์และสถิติปัจจุบันจะถูกล้างกลับเป็นค่าเริ่มต้น (เต้ย • 105 กก. / 180 ซม.) แนะนำกดสำรองไฟล์ .json ก่อนหากต้องการเก็บประวัติ</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ยกเลิก</button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">ยืนยันรีเซ็ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl max-w-[90vw] text-center"></div>
+
+  <!-- ==================== COMPLETE, SELF-CONTAINED APP SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'hybrid_athlete_12w_clean_v3';
+
+      const EQUIP_LIST = [
+        'ดัมเบล 20 กก.',
+        'ดัมเบลปรับน้ำหนัก',
+        'เคตเทิลเบล 6 กก.',
+        'ยางยืด RoadKing',
+        'ยางผ้าเปิดสะโพก',
+        'ที่วิดพื้น',
+        'กรวย 5 สี',
+        'ที่บีบมือ (60 กก.)',
+        'บาร์โหน / ห่วง',
+        'ม้านั่ง / ฟิตเนส',
+        'น้ำหนักตัวเท่านั้น'
+      ];
+
+      // =======================================================================
+      // 1. DEFAULT PROFILE & DEFAULT HYBRID 4-DIMENSION DATA
+      // =======================================================================
+      const DEFAULT_PROFILE = {
+        name: 'เต้ย',
+        gender: 'male',
+        age: 23,
+        weight: 105,
+        height: 180,
+        wakeTime: '04:00',
+        workoutTime: '17:30',
+        sleepTime: '21:30',
+        goal: 'fitness_power',
+        diet: 'balanced_thai',
+        mealMode: 3,
+        customKcal: '',
+        style: 'hybrid_javelin',
+        activity: 'moderate',
+        equipment: [
+          'ดัมเบล 20 กก.',
+          'เคตเทิลเบล 6 กก.',
+          'ยางยืด RoadKing',
+          'ยางผ้าเปิดสะโพก',
+          'ที่วิดพื้น',
+          'กรวย 5 สี',
+          'ที่บีบมือ (60 กก.)'
+        ],
+        customEquip: ''
+      };
+
+      function getDefaultDays() {
+        return [
+          { id: 'mon', label: 'จันทร์', role: 'นินจา', subtitle: 'Agility, Speed & Javelin Footwork', isTraining: true },
+          { id: 'tue', label: 'อังคาร', role: 'นักรบ', subtitle: 'Strength & Upper/Lower Balance', isTraining: true },
+          { id: 'wed', label: 'พุธ', role: 'พักฟื้น', subtitle: 'Active Recovery (Zone 2)', isTraining: false },
+          { id: 'thu', label: 'พฤหัส', role: 'ซามูไร', subtitle: 'Stability, Core & Shoulder', isTraining: true },
+          { id: 'fri', label: 'ศุกร์', role: 'พุ่งแหลน', subtitle: 'Explosive Power & Upper Strength', isTraining: true },
+          { id: 'wknd', label: 'ส–อา', role: 'พัก/เบา', subtitle: 'Rest 1 Day + Low-Impact 30 Min', isTraining: false }
+        ];
+      }
+
+      function getDefaultRamp() {
+        return {
+          mon: [
+            { step: 'R — Raise (2–3 นาที)', desc: 'เดินเร็ว + High Knees เบา + กระโดดปลายเท้า Pogo เบา 20 ครั้ง' },
+            { step: 'A — Activate (2 นาที)', desc: 'ยางผ้า Monster Walk 2x10 ก้าว + ยืนขาเดียวทรงตัว 20 วิ/ข้าง' },
+            { step: 'M — Mobilize (2–3 นาที)', desc: 'หมุนข้อเท้า + Leg Swings หน้า-หลัง และซ้าย-ขวา ข้างละ 10 ครั้ง' },
+            { step: 'P — Potentiate (2 นาที)', desc: 'วิ่งสปรินต์ระยะ 5 ม. ความเร็ว 50% และ 70% อย่างละ 2 เที่ยว' }
+          ],
+          tue: [
+            { step: 'R — Raise (2 นาที)', desc: 'เดินย่ำเท้า / Jumping Jack ช้าๆ 2 นาทีให้ร่างกายอุ่น' },
+            { step: 'A — Activate (2 นาที)', desc: 'ยางผ้า Glute Bridge 2x12 ครั้ง + Deadbug 1x10 ครั้ง' },
+            { step: 'M — Mobilize (3 นาที)', desc: "World's Greatest Stretch ข้างละ 5 ครั้ง + เปิดสะโพก 90/90" },
+            { step: 'P — Potentiate (2 นาที)', desc: 'Bodyweight Split Squat 6 ครั้ง/ข้าง + วิดพื้นช้าๆ 5 ครั้ง' }
+          ],
+          thu: [
+            { step: 'R — Raise (2 นาที)', desc: 'เดินแกว่งแขน + หมุนหัวไหล่และบิดลำตัวเบาๆ 2 นาที' },
+            { step: 'A — Activate (2 นาที)', desc: 'Scapular Push-up 10 ครั้ง + ยาง RoadKing Pull-Apart เบา 12 ครั้ง' },
+            { step: 'M — Mobilize (3 นาที)', desc: 'นอนตะแคงเปิดอก (Open Book) ข้างละ 6 ครั้ง + ยืดข้อมือ' },
+            { step: 'P — Potentiate (2 นาที)', desc: 'ถือ KB 6 กก. ล็อกแขนเหยียดเหนือศีรษะค้าง 15 วินาที/ข้าง' }
+          ],
+          fri: [
+            { step: 'R — Raise (2–3 นาที)', desc: 'กระโดดเชือกลม / เดินยกเข่าสลับแกว่งแขน 2–3 นาที' },
+            { step: 'A — Activate (2 นาที)', desc: 'ยาง RoadKing Ext/Int Rotation 10 ครั้ง + Glute Bridge 12 ครั้ง' },
+            { step: 'M — Mobilize (3 นาที)', desc: 'เปิดสะโพก + หมุนช่วงอก T-Spine + ยืดปีกหลังพิงกำแพง 30 วิ/ข้าง' },
+            { step: 'P — Potentiate (2 นาที)', desc: 'DB Hip Hinge ไว 5 ครั้ง + เหวี่ยงแขนจำลองพุ่งแหลนเบาๆ 5 ครั้ง' }
+          ]
+        };
+      }
+
+      function getDefaultPhases() {
+        return [
+          { code: 'เฟส 1', label: 'เดือนที่ 1 (W1–4)', sub: 'ปลุกเส้นเอ็น & ปรับฐานความแข็งแรง', desc: 'W1–2 คุมสปีด 70–75% เน้นลงช้า 3 วินาที ปรับเส้นเอ็นหลังพักซ้อม • W3–4 ขยับเป็นจำนวนเซตเต็ม', color: 'from-tealbrand-500 to-emerald-500', border: 'border-tealbrand-500' },
+          { code: 'เฟส 2', label: 'เดือนที่ 2 (W5–8)', sub: 'อัปเกรดปริมาณงาน & สมดุล Upper–Lower', desc: 'เติม Vertical Pull และ Push Strength เต็มระบบ เพิ่มจังหวะค้างจุดล่าง 1–2 วิ สปีด 85–90%', color: 'from-indigo-500 to-sky-500', border: 'border-indigo-500' },
+          { code: 'เฟส 3', label: 'เดือนที่ 3 (W9–12)', sub: 'พีคพลังระเบิด (RFD) & ทดสอบสถิติ', desc: 'W9–11 เปลี่ยนฐานแรงเป็นความเร็วสูงสุด 95–100% • W12 Taper ลดเซตลง 25% แล้วทดสอบสถิติ', color: 'from-ember-500 to-amber-500', border: 'border-ember-500' }
+        ];
+      }
+
+      function getDefaultBenchMeta() {
+        return [
+          { key: 'm1', label: 'Split Squat 20กก.', short: 'Split Squat', unit: 'ครั้ง', targets: [6, 6, 7, 8, 8, 8, 9, 10, 8, 9, 10, 10] },
+          { key: 'm2', label: 'Deficit Push-up', short: 'Push-up', unit: 'ครั้ง', targets: [8, 8, 9, 10, 11, 12, 13, 14, 14, 15, 15, 16] },
+          { key: 'm3', label: 'DB Snatch 20กก.', short: 'Snatch', unit: 'ครั้ง', targets: [3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5] },
+          { key: 'm4', label: 'ที่บีบมือ', short: 'Grip', unit: 'กก.', targets: [30, 35, 40, 45, 45, 50, 50, 55, 55, 55, 60, 60] }
+        ];
+      }
+
+      function getDefaultRules() {
+        return [
+          { title: '1. กฎความเร็วตกหยุดทันที (Velocity Stop)', desc: 'ในวันนินจาและวันพุ่งแหลน ห้ามเล่นจนหมดแรง ทันทีที่สปีดตกหรือดึง Snatch เริ่มใช้แขนงัดแทนสะโพก ให้จบเซตทันที' },
+          { title: '2. อย่าเปลี่ยนวันนินจาเป็นคาร์ดิโอ HIIT', desc: 'Agility ใช้ระบบพลังงาน ATP-PCr (3–6 วินาที) ต้องพักเต็มที่ 45–90 วินาทีเสมอ เพื่อลดแรงกระแทกข้อเข่าและข้อเท้า' },
+          { title: '3. ลำดับงานวันศุกร์ห้ามสลับ', desc: 'เล่นท่าพลังระเบิด (DB Snatch / Pull-throughs) ตอนระบบประสาทสดที่สุดก่อนเสมอ แล้วจึงต่อด้วยท่าเวทความแข็งแรง' },
+          { title: '4. บริหารการนอนให้ทันรอบฟื้นตัว', desc: 'กินมื้อเย็นจบก่อนนอนอย่างน้อย 1.5–2 ชม. และถ้ามีจังหวะงีบสั้น 15–20 นาทีช่วงบ่าย จะช่วยให้แรงดีดตอนเย็นต่างชัด' }
+        ];
+      }
+
+      function makeEx(w, dayId, idx, name, equip, target, rest, express, cue) {
+        return {
+          id: `w${w}_${dayId}_${idx}`,
+          name, equip, target, rest, express: !!express, cue: cue || '',
+          isCustom: false, status: 'todo',
+          actualSets: '', actualReps: '', actualLoad: '', rpe: ''
+        };
+      }
+
+      function buildHybridWeek(w) {
+        const p1a = w <= 2;
+        const p1b = w >= 3 && w <= 4;
+        const p2a = w >= 5 && w <= 6;
+        const p2b = w >= 7 && w <= 8;
+        const p3a = w >= 9 && w <= 10;
+        const w12 = w === 12;
+
+        return {
+          mon: [
+            makeEx(w, 'mon', 1, p3a || w >= 11 ? 'Monster Walk + Pogo Hop เบา' : 'ยางผ้า Monster Walk', 'ยางผ้า', p3a || w >= 11 ? '2x10 ก้าว + Pogo 15 ครั้ง' : '2x10–12 ก้าว/ข้าง', 30, true, 'เปิดก้นด้านข้างกันเข่าบิดเข้าใน'),
+            makeEx(w, 'mon', 2, 'Reactive Agility Cone Drill (5–10 ม.)', 'กรวย 5 สี', p1a ? '4 รอบ x 4 วิ (70–75%)' : p1b ? '5 รอบ x 4–5 วิ (80%)' : p2a ? '5–6 รอบ x 5 วิ (85%)' : p2b ? '6 รอบ x 5 วิ (90%)' : w12 ? '4 รอบ x 5 วิ (Test 95–100%)' : '6 รอบ x 5 วิ (95%)', 60, true, 'กดสะโพกต่ำ ลงปลายเท้าเบาและเงียบ'),
+            makeEx(w, 'mon', 3, 'Crossover Step & Javelin Footwork', 'กรวย / ตัวเปล่า', p1a ? '4 เที่ยว (70%)' : p1b ? '5 เที่ยว (80%)' : p2a ? '5–6 เที่ยว + Block Hold 1 วิ' : p2b ? '6 เที่ยว (85–90%)' : w12 ? '4 เที่ยว (Test 95–100%)' : '6 เที่ยว (95%)', 60, true, 'ปักส้นขาหน้าล็อกเข่าส่งแรงขึ้นสะโพก')
+          ],
+          tue: [
+            makeEx(w, 'tue', 1, 'Bulgarian Split Squat', 'ดัมเบล 20 กก.', p1a ? '3x6/ข้าง (ลง 3 วิ ค้าง 1 วิ)' : p1b ? '3–4x7–8/ข้าง (ลง 3 วิ)' : p2a ? '4x8/ข้าง (ถือข้างตรงข้ามขาหน้า)' : p2b ? '4x8–10/ข้าง (ค้างล่าง 2 วิ)' : w12 ? '3x8/ข้าง (Test)' : '4x6–8/ข้าง (ถีบขึ้นระเบิด)', 90, true, 'คุมเข่าไม่บิดเข้าใน ถีบจากส้นเท้าหน้า'),
+            makeEx(w, 'tue', 2, 'Single-Leg RDL', 'ดัมเบล 20 กก.', p1a ? '3x6/ข้าง (ลง 3 วิ)' : p1b ? '3x7–8/ข้าง' : p2a || p2b ? '4x8–10/ข้าง' : '3–4x6–8/ข้าง (ถีบสะโพกกลับไว)', 90, true, 'คุมสะโพกสองข้างขนานพื้น สร้างแรงเบรกแฮมสตริง'),
+            makeEx(w, 'tue', 3, p1a ? 'Dynamic Push-up (มือติดด้าม)' : 'Explosive Push-up', 'ที่วิดพื้น', p1a ? '3x4 (ดันเร็ว มือติดด้าม)' : p1b || p2a ? '3x4–5 (ดีดขึ้นเร็ว)' : w12 ? '3x5 (Peak)' : '4x4–5 (สปีดสูงสุด)', 90, false, 'หยุดทันทีที่ความเร็วตก ถนอมข้อมือ-ไหล่'),
+            makeEx(w, 'tue', 4, 'Tempo Deficit Push-up', 'ที่วิดพื้น', p1a ? '2–3x8 (ลง 3 วิ ค้าง 1 วิ)' : p1b ? '3x9–10' : p2a ? '3x10–12' : p2b ? '3x12–14' : '3x12–15+', 90, true, 'อกลงลึกกว่าแนวมือ กางศอกทำมุม 45 องศา'),
+            makeEx(w, 'tue', 5, 'Single-Arm Dumbbell Row', 'ดัมเบล 20 กก.', p1a ? '3x8/ข้าง' : p1b ? '4x8–10/ข้าง' : p2a || p2b ? '4x10–12/ข้าง' : '4x8–10/ข้าง (ดึงไว ผ่อนช้า)', 75, true, 'ดึงเฉียงเข้าหาแนวสะโพก บีบสะบัก 1 วิ'),
+            makeEx(w, 'tue', 6, 'Single-Arm Band Lat Pulldown', 'ยาง RoadKing', p1a ? '3x12/ข้าง' : p1b ? '3x12–15/ข้าง' : '4x12–15/ข้าง (ค้างบีบ 1–2 วิ)', 60, false, 'อุดจุดบอด Vertical Pull กดหัวไหล่ลงห่างหู')
+          ],
+          wed: [
+            makeEx(w, 'wed', 1, 'เดินเร็ว Zone 2 (Active Recovery)', 'ตัวเปล่า', '20–30 นาที (พอคุยเป็นประโยคได้)', 0, true, 'เร่งไหลเวียนเลือด ลดตึงล้าจากวันจันทร์–อังคาร'),
+            makeEx(w, 'wed', 2, 'ยืดเหยียดสะโพก แฮมสตริง และช่วงอก', 'เสื่อ/ตัวเปล่า', '10 นาที (ค้างท่าละ 30–45 วิ)', 0, true, 'คลายกล้ามเนื้อให้พร้อมสำหรับวันซามูไร')
+          ],
+          thu: [
+            makeEx(w, 'thu', 1, 'Kettlebell Arm Bar', 'KB 6 กก.', p1a ? '2x30 วิ/ข้าง' : p1b ? '2x40 วิ/ข้าง' : '2x45 วิ/ข้าง', 45, false, 'กดเบ้าไหล่ให้มั่นคง หายใจลึกเปิดอก'),
+            makeEx(w, 'thu', 2, 'KB Bottoms-Up Press', 'KB 6 กก.', p1a ? '3x5/ข้าง (ลง 3 วิ)' : p1b ? '3x6/ข้าง' : p2a || p2b ? '4x6/ข้าง' : '3x6/ข้าง (นิ่งคม)', 60, true, 'บีบด้ามแน่นจนแขนสั่น ไม่ยักไหล่'),
+            makeEx(w, 'thu', 3, 'Turkish Get-Up', 'KB 6 กก.', p1a ? '2x2/ข้าง (ค้างจุดเปลี่ยน 2 วิ)' : p1b ? '3x2/ข้าง' : w12 ? '2x2/ข้าง' : '3x3/ข้าง (ค้าง 2–3 วิ)', 90, true, 'ตามองลูกเหล็กตลอดเวลา เคลื่อนไหวเชื่องช้า'),
+            makeEx(w, 'thu', 4, 'Band Pull-Apart + Ext/Int Rotation', 'ยาง RoadKing', p1a ? '3x15' : p1b ? '3x15–18' : '3x18–20 (ผ่อนช้า 2–3 วิ)', 45, true, 'ห้ามปล่อยยางดีดกลับเอง สร้างเกราะกันไหล่เจ็บ'),
+            makeEx(w, 'thu', 5, 'Band Straight-Arm Pulldown', 'ยาง RoadKing', p1a || p1b ? '3x12–15' : '3–4x15 (เพิ่มแรงต้านยาง)', 60, true, 'กดแขนลงด้วยปีกหลังจำลองแนวแรงพุ่งแหลน'),
+            makeEx(w, 'thu', 6, 'Rotational Band Woodchop', 'ยาง RoadKing', p1a || p1b ? '3x8–10/ข้าง' : '3–4x8–10/ข้าง (สะบัดสะโพกนำ)', 60, false, 'เปิดสะโพกนำก่อนแล้วช่วงอกกับแขนค่อยตาม')
+          ],
+          fri: [
+            makeEx(w, 'fri', 1, 'Single-Arm DB Snatch', 'ดัมเบล 20 กก.', p1a ? '3x3/ข้าง (ฝึกจังหวะสะโพก)' : p1b ? '4x3–4/ข้าง' : p2a || p2b ? '4–5x4/ข้าง' : w12 ? '4x5/ข้าง (Test)' : '5x4–5/ข้าง (Max RFD)', 120, true, 'ระเบิดจากพื้นและสะโพก ไม่ใช้แขนงัด'),
+            makeEx(w, 'fri', 2, 'Javelin Pull-throughs', 'ยาง RoadKing', p1a ? '3x5/ข้าง (ยางเบา-กลาง)' : p1b || p2a || p2b ? '4x5–6/ข้าง' : '5x5–6/ข้าง (สปีดปลายแขนสูงสุด)', 75, true, 'ใช้ยางเบา-กลาง คุมปลายไม่กระชากศอก'),
+            makeEx(w, 'fri', 3, 'Single-Arm DB Floor Press', 'ดัมเบล 20 กก.', p1a ? '2–3x8/ข้าง' : p1b ? '3x8–9/ข้าง' : '3–4x9–10/ข้าง (ดันขึ้นไว)', 90, true, 'ศอกแตะพื้นหยุด 1 วิ ถนอมไหล่หน้าและคุมแกนกลาง'),
+            makeEx(w, 'fri', 4, 'Strict DB Overhead Press', 'ดัมเบล 20 กก.', p1a ? '2–3x5/ข้าง (คุกเข่าข้างเดียว)' : p1b ? '3x6/ข้าง' : '3x6–8/ข้าง', 90, false, 'เกร็งก้นดึงซี่โครงลง ไม่แอ่นหลังล่าง'),
+            makeEx(w, 'fri', 5, 'Dumbbell Pullover', 'ดัมเบล 20 กก.', p1a ? '2–3x10 (ลง 3 วิ)' : '3x10–12 (ยืดปีกหลังเต็มระยะ)', 60, true, 'คุมซี่โครงไม่ให้แอ่นตอนลดดัมเบลข้ามศีรษะ'),
+            makeEx(w, 'fri', 6, 'ที่บีบมือปรับน้ำหนัก + ยืดแขนท่อนล่าง', 'ที่บีบมือ', p1a ? '2–3x10 (30–40 กก.)' : p1b ? '3x12 (40–45 กก.)' : p2a || p2b ? '3–4x10 (45–55 กก.)' : '3–4x8–10 (55–60 กก.)', 60, false, 'ยืดปลายแขนและกางนิ้วต้านยางหลังบีบทุกครั้ง')
+          ],
+          wknd: [
+            makeEx(w, 'wknd', 1, 'พักเต็มที่ 1 วัน (Full Rest)', 'พักผ่อน', 'นอนให้เต็มอิ่ม 7–8 ชม. + ดื่มน้ำครบ', 0, true, 'ฟื้นฟูระบบประสาทและเส้นเอ็น'),
+            makeEx(w, 'wknd', 2, 'คาร์ดิโอแรงกระแทกต่ำ 1 วัน', 'เดินชัน/ปั่นจักรยาน', '30 นาที โซนสบาย', 0, true, 'เสริมความฟิตหัวใจโดยไม่ล้าขา')
+          ]
+        };
+      }
+
+      // =======================================================================
+      // 2. SCIENTIFIC NUTRITION & SMART OFFLINE PLAN GENERATOR
+      // =======================================================================
+      function timeToMin(t) {
+        const [h, m] = String(t || '06:00').split(':').map(Number);
+        return (isNaN(h) ? 6 : h) * 60 + (isNaN(m) ? 0 : m);
+      }
+
+      function minToTime(total) {
+        const m = ((total % 1440) + 1440) % 1440;
+        return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      }
+
+      function calcMetrics(p) {
+        const w = Math.max(35, Number(p.weight) || 70);
+        const h = Math.max(120, Number(p.height) || 170);
+        const a = Math.max(15, Number(p.age) || 25);
+        const bmi = +(w / ((h / 100) * (h / 100))).toFixed(1);
+        const rmr = Math.round(10 * w + 6.25 * h - 5 * a + (p.gender === 'female' ? -161 : 5));
+        const actMult = { sedentary: 1.32, light: 1.45, moderate: 1.55, active: 1.68 }[p.activity] || 1.55;
+        const tdee = Math.round(rmr * actMult);
+        const safeMin = Math.max(rmr, 1200);
+
+        let kcal = tdee;
+        let clamped = false;
+        if (p.goal === 'fat_loss') kcal = Math.max(safeMin, tdee - 500);
+        else if (p.goal === 'lean_gain') kcal = tdee + 250;
+        else if (p.goal === 'mobility_health') kcal = Math.max(safeMin, tdee - 150);
+
+        if (p.customKcal !== '' && p.customKcal !== null && !isNaN(Number(p.customKcal))) {
+          const cv = Math.round(Number(p.customKcal));
+          if (cv < safeMin) { kcal = safeMin; clamped = true; }
+          else kcal = cv;
+        }
+
+        const prot = Math.round(w * (p.goal === 'fat_loss' ? 1.85 : 1.75));
+        const fat = Math.round((kcal * (p.diet === 'lower_carb' ? 0.30 : 0.24)) / 9);
+        const carb = Math.max(80, Math.round((kcal - prot * 4 - fat * 9) / 4));
+        const water = Math.max(2.0, Math.min(5.0, +(w * 0.038).toFixed(1)));
+        let sleepDiff = timeToMin(p.wakeTime) - timeToMin(p.sleepTime);
+        if (sleepDiff <= 0) sleepDiff += 1440;
+        const sleepH = +(sleepDiff / 60).toFixed(1);
+
+        return { bmi, rmr, tdee, kcal, clamped, prot, carb, fat, water, sleepH };
+      }
+
+      function buildNutritionForProfile(p, m) {
+        const wakeM = timeToMin(p.wakeTime);
+        const workM = timeToMin(p.workoutTime);
+        const sleepM = timeToMin(p.sleepTime);
+
+        const heavyK = Math.round(m.kcal + 120);
+        const restK = Math.max(m.rmr, 1200, Math.round(m.kcal - 150));
+        const pG = m.prot;
+        const hF = Math.round((heavyK * (p.diet === 'lower_carb' ? 0.28 : 0.23)) / 9);
+        const hC = Math.max(80, Math.round((heavyK - pG * 4 - hF * 9) / 4));
+        const rF = Math.round((restK * (p.diet === 'lower_carb' ? 0.32 : 0.26)) / 9);
+        const rC = Math.max(70, Math.round((restK - pG * 4 - rF * 9) / 4));
+
+        const tM1 = `${minToTime(wakeM + 90)} – ${minToTime(wakeM + 150)} น.`;
+        const midM = Math.round((wakeM + workM) / 2);
+        const tM2 = `${minToTime(midM - 30)} – ${minToTime(midM + 30)} น.`;
+        const tPre = `${minToTime(workM - 60)} – ${minToTime(workM - 30)} น.`;
+        const postStart = workM + 75;
+        const postEnd = Math.min(postStart + 60, sleepM > postStart ? sleepM - 90 : postStart + 60);
+        const tPost = `${minToTime(postStart)} – ${minToTime(Math.max(postStart + 30, postEnd))} น.`;
+
+        const isVeg = p.diet === 'plant_based';
+        const isClean = p.diet === 'home_cook';
+        const m1Food = isVeg
+          ? 'ข้าวกล้อง/ข้าวสวย + เต้าหู้แข็งผัดกะเพรา + ถั่วแระญี่ปุ่น + นมถั่วเหลืองโปรตีนสูง'
+          : isClean
+            ? 'ข้าวสวย/ข้าวโอ๊ต + อกไก่ย่างหรือไข่ขาวผสมไข่เต็มใบ + ผักสด'
+            : 'ข้าวกะเพราอกไก่พิเศษ (น้ำมันน้อย) + ไข่ต้ม 2 ฟอง หรือ หมูปิ้งเนื้อล้วน + ข้าวเหนียว';
+        const m2Food = isVeg
+          ? 'เทมเป้/เต้าหู้ย่างซีอิ๊ว + ข้าวสวย 2 ทัพพี + ผักต้ม + โปรตีนพืช'
+          : isClean
+            ? 'อกไก่หรือสันในหมูอบ + ข้าวสวย 2.5 ทัพพี + บรอกโคลีนึ่ง'
+            : 'เกาเหลาหมูสดลูกชิ้นพิเศษ (ไม่เครื่องใน) + ข้าวสวย 2.5 ทัพพี + ไข่ต้ม 1 ฟอง';
+        const m3Food = isVeg
+          ? 'ข้าวสวย + เต้าหู้ผัดพริกไทยดำ + โปรตีนพืชเชค + ผักย่าง'
+          : isClean
+            ? 'ปลาแซลมอน/อกไก่ย่าง 200 ก. + ข้าวสวย 2–3 ทัพพี + ผักต้ม'
+            : 'ข้าวสวย 2.5 ทัพพี + อกไก่ผัดพริกสด/ปลาแซลมอนย่าง 200 ก. + ไข่ต้ม 1–2 ฟอง + ผัก';
+        const preFood = isVeg
+          ? 'กล้วยหอม 1–2 ลูก + ขนมปังโฮลวีต 1–2 แผ่น + น้ำ 500 มล.'
+          : 'กล้วยหอม 1–2 ลูก + ขนมปังปิ้งราดน้ำผึ้ง 1–2 แผ่น + น้ำเปล่า 500 มล.';
+        const bridgeFood = isVeg
+          ? 'นมถั่วเหลืองโปรตีนสูง 1 ขวด (หรือโปรตีนพืช 1 สกู๊ป) + กล้วยหอม 1–2 ลูก'
+          : 'นมโปรตีนสูง 1 ขวด (หรือเวย์ 1 สกู๊ป) + กล้วยหอม 1–2 ลูก หรือ อกไก่นุ่ม 1 ซอง + ขนมปัง';
+
+        const pm3 = Math.round(pG / 3);
+        const pm2 = Math.round((pG - 30) / 2);
+
+        return {
+          heavy: {
+            kcal: `${heavyK - 75}–${heavyK + 75}`,
+            protein: `${pG - 5}–${pG + 5} ก.`,
+            carbs: `${hC - 10}–${hC + 10} ก.`,
+            fat: `${hF - 5}–${hF + 5} ก.`,
+            meals3: [
+              { id: 'h3_1', time: tM1, title: 'มื้อที่ 1: มื้อเช้าปลุกระบบ', macros: `P ~${pm3}g • C ~${Math.round(hC * 0.25)}g • F ~${Math.round(hF * 0.3)}g`, menu: m1Food, note: `ตื่น ${p.wakeTime} น. ควรเติมโปรตีนและคาร์บตั้งแต่เช้ากันแรงตกช่วงบ่าย` },
+              { id: 'h3_2', time: tM2, title: 'มื้อที่ 2: กลางวันเติมไกลโคเจน', macros: `P ~${pm3}g • C ~${Math.round(hC * 0.3)}g • F ~${Math.round(hF * 0.3)}g`, menu: m2Food, note: 'สะสมพลังงานในกล้ามเนื้อเตรียมพร้อมก่อนซ้อม' },
+              { id: 'h3_3', time: tPre, title: 'รองท้องก่อนซ้อม 45–60 นาที', macros: 'P 8–15g • C 40–50g • F <5g', menu: preFood, note: `คาร์บย่อยไว ไขมันต่ำ ไม่จุกท้องตอนเริ่มซ้อม ${p.workoutTime} น.` },
+              { id: 'h3_4', time: tPost, title: 'มื้อที่ 3: ฟื้นตัวหลังซ้อม', macros: `P ~${pm3 + 5}g • C ~${Math.round(hC * 0.3)}g • F ~${Math.round(hF * 0.35)}g`, menu: m3Food, note: `ฟื้นฟูกล้ามเนื้อและกินจบก่อนนอน ${p.sleepTime} น. 1.5–2 ชม.` }
+            ],
+            meals2: [
+              { id: 'h2_1', time: `${minToTime(wakeM + 240)} – ${minToTime(wakeM + 330)} น.`, title: 'มื้อหลักที่ 1 (รวบเช้า–เที่ยง)', macros: `P ~${pm2}g • C ~${Math.round(hC * 0.4)}g • F ~${Math.round(hF * 0.45)}g`, menu: `${m1Food} (เพิ่มปริมาณเนื้อสัตว์/โปรตีนเป็น 2 เท่า)`, note: 'ต้องเบิ้ลโปรตีนในมื้อแรก ไม่งั้นโปรตีนทั้งวันจะขาด' },
+              { id: 'h2_2', time: tPre, title: '⚡ ตัวช่วยเชื่อมก่อนซ้อม (5 นาที ห้ามข้าม!)', macros: 'P 28–35g • C 40–50g • F <8g', menu: bridgeFood, note: `อุดช่องว่างก่อนซ้อม ${p.workoutTime} น. กันหมดแรงกลางเซสชัน` },
+              { id: 'h2_3', time: tPost, title: 'มื้อหลักที่ 2 (หลังซ้อมจัดเต็ม)', macros: `P ~${pm2}g • C ~${Math.round(hC * 0.42)}g • F ~${Math.round(hF * 0.45)}g`, menu: `${m3Food} + เสริมโปรตีนอีก 1 แหล่ง`, note: `ปิดยอดโปรตีนให้แตะ ~${pG} ก./วันเพื่อซ่อมแซมกล้ามเนื้อทัน` }
+            ]
+          },
+          rest: {
+            kcal: `${restK - 75}–${restK + 75}`,
+            protein: `${pG - 5}–${pG + 5} ก.`,
+            carbs: `${rC - 10}–${rC + 10} ก.`,
+            fat: `${rF - 5}–${rF + 5} ก.`,
+            meals3: [
+              { id: 'r3_1', time: tM1, title: 'มื้อที่ 1: เช้าโปรตีนแน่น', macros: `P ~${pm3}g • C ~${Math.round(rC * 0.32)}g • F ~${Math.round(rF * 0.33)}g`, menu: m1Food, note: 'คงโปรตีนสูงเท่าวันซ้อม ลดข้าวลงเล็กน้อย' },
+              { id: 'r3_2', time: tM2, title: 'มื้อที่ 2: กลางวันสมดุล', macros: `P ~${pm3}g • C ~${Math.round(rC * 0.35)}g • F ~${Math.round(rF * 0.33)}g`, menu: m2Food, note: 'เน้นโปรตีน ผัก และไขมันดีช่วยฟื้นฟูข้อต่อ' },
+              { id: 'r3_3', time: tPost, title: 'มื้อที่ 3: เย็นฟื้นฟูเส้นเอ็น', macros: `P ~${pm3 + 5}g • C ~${Math.round(rC * 0.33)}g • F ~${Math.round(rF * 0.34)}g`, menu: m3Food, note: `กินจบก่อนนอน ${p.sleepTime} น. เพื่อการหลับลึก` }
+            ],
+            meals2: [
+              { id: 'r2_1', time: `${minToTime(wakeM + 260)} – ${minToTime(wakeM + 350)} น.`, title: 'มื้อหลักที่ 1 (รวบเช้า–เที่ยง)', macros: `P ~${pm2}g • C ~${Math.round(rC * 0.45)}g • F ~${Math.round(rF * 0.45)}g`, menu: `${m1Food} (เบิ้ลโปรตีน) + ผักสด`, note: 'อิ่มยาวและได้โปรตีนครึ่งวันแรกครบ' },
+              { id: 'r2_2', time: tPre, title: 'ตัวช่วยเติมโปรตีนบ่าย (3 นาที)', macros: 'P 25–30g • C 15–20g • F 5g', menu: bridgeFood, note: 'เลี้ยงกรดอะมิโนช่วงบ่ายให้การฟื้นตัวไม่สะดุด' },
+              { id: 'r2_3', time: tPost, title: 'มื้อหลักที่ 2 (เย็นฟื้นฟู)', macros: `P ~${pm2}g • C ~${Math.round(rC * 0.45)}g • F ~${Math.round(rF * 0.45)}g`, menu: m3Food, note: 'ครบโปรตีนและไขมันดีช่วยลดอาการตึงล้า' }
+            ]
+          },
+          swaps: isVeg ? [
+            { name: 'เต้าหู้แข็ง 200 ก.', stats: 'P 24g • C 4g • F 12g • 220 kcal', tag: 'โปรตีนหลัก' },
+            { name: 'เทมเป้ 150 ก.', stats: 'P 28g • C 14g • F 16g • 290 kcal', tag: 'โปรตีนสูง+ย่อยง่าย' },
+            { name: 'นมถั่วเหลืองโปรตีนสูง 1 ขวด', stats: 'P 25g • C 10g • F 4g • 175 kcal', tag: 'เชื่อมมื้อบ่าย' },
+            { name: 'ถั่วแระญี่ปุ่นต้ม 150 ก.', stats: 'P 17g • C 13g • F 7g • 180 kcal', tag: 'ของว่างโปรตีน' }
+          ] : [
+            { name: 'อกไก่นุ่มพร้อมทาน (1 ซอง ~90 ก.)', stats: 'P 20g • C 2g • F 1g • 100 kcal', tag: 'เติมยอดโปรตีนไว' },
+            { name: 'นมโปรตีนสูงน้ำตาลน้อย (1 ขวด)', stats: 'P 28g • C 12g • F 3g • 190 kcal', tag: 'เชื่อมมื้อ 2 มื้อ' },
+            { name: 'ไข่ต้ม 2 ฟองใหญ่', stats: 'P 13g • C 1g • F 10g • 145 kcal', tag: 'เสริมได้ทุกมื้อ' },
+            { name: 'กล้วยหอม 1 ลูก + ขนมปัง 2 แผ่น + น้ำผึ้ง', stats: 'P 6g • C 58g • F 3g • 280 kcal', tag: 'ก่อนซ้อม 45 นาที' },
+            { name: 'ข้าวกะเพราอกไก่พิเศษ + ไข่ดาวน้ำ', stats: 'P 48g • C 78g • F 12g • 610 kcal', tag: 'หลังซ้อมหนัก' },
+            { name: 'ข้าวหน้าปลาแซลมอนย่าง 200 ก.', stats: 'P 44g • C 65g • F 24g • 680 kcal', tag: 'โอเมก้า 3 ฟื้นฟู' }
+          ]
+        };
+      }
+
+      /**
+       * Builds a genuine tailored 12-week workout structure offline based on style & equipment
+       */
+      function buildSmartOfflinePlan(p) {
+        const m = calcMetrics(p);
+        const hasDB = p.equipment.some(e => e.includes('ดัมเบล'));
+        const hasBand = p.equipment.some(e => e.includes('ยางยืด'));
+        const hasPullup = p.equipment.some(e => e.includes('บาร์โหน'));
+        const equipText = hasDB ? 'ดัมเบล' : hasBand ? 'ยางยืด' : 'น้ำหนักตัว';
+
+        let days, ramp, workouts = {}, benchMeta;
+
+        if (p.style === 'hybrid_javelin') {
+          days = getDefaultDays();
+          ramp = getDefaultRamp();
+          benchMeta = getDefaultBenchMeta();
+          for (let w = 1; w <= 12; w++) workouts[w] = buildHybridWeek(w);
+        } else if (p.style === 'upper_lower') {
+          days = [
+            { id: 'mon', label: 'จันทร์', role: 'Upper A', subtitle: 'Push & Pull Strength', isTraining: true },
+            { id: 'tue', label: 'อังคาร', role: 'Lower A', subtitle: 'Quad, Glute & Core', isTraining: true },
+            { id: 'wed', label: 'พุธ', role: 'พักฟื้น', subtitle: 'Active Recovery (Zone 2)', isTraining: false },
+            { id: 'thu', label: 'พฤหัส', role: 'Upper B', subtitle: 'Vertical Push/Pull & Shoulder', isTraining: true },
+            { id: 'fri', label: 'ศุกร์', role: 'Lower B', subtitle: 'Posterior Chain & Power', isTraining: true },
+            { id: 'wknd', label: 'ส–อา', role: 'พัก/เบา', subtitle: 'Rest 1 Day + Cardio 30 Min', isTraining: false }
+          ];
+          ramp = getDefaultRamp();
+          benchMeta = [
+            { key: 'm1', label: 'Split Squat / Squat', short: 'Lower', unit: 'ครั้ง', targets: [8, 8, 9, 10, 10, 11, 12, 12, 12, 13, 14, 15] },
+            { key: 'm2', label: 'Push-up / Press', short: 'Push', unit: 'ครั้ง', targets: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20] },
+            { key: 'm3', label: 'Row / Pull-up', short: 'Pull', unit: 'ครั้ง', targets: [8, 8, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15] },
+            { key: 'm4', label: 'Plank / Core', short: 'Core', unit: 'วิ', targets: [40, 45, 50, 60, 60, 70, 75, 80, 90, 95, 100, 120] }
+          ];
+          for (let w = 1; w <= 12; w++) {
+            const s = w <= 4 ? 3 : 4;
+            const rep = w <= 4 ? '8–10' : w <= 8 ? '10–12' : '12–15';
+            workouts[w] = {
+              mon: [
+                makeEx(w, 'mon', 1, hasDB ? 'DB Floor / Bench Press' : 'Tempo Push-up', equipText, `${s}x${rep}`, 90, true, 'ลงช้า 3 วิ ดันขึ้นแน่น'),
+                makeEx(w, 'mon', 2, hasDB ? 'Single-Arm DB Row' : 'Band / Inverted Row', equipText, `${s}x${rep}/ข้าง`, 75, true, 'บีบสะบักค้าง 1 วิ'),
+                makeEx(w, 'mon', 3, hasPullup ? 'Pull-up / Assisted Pull-up' : 'Band Lat Pulldown', hasPullup ? 'บาร์โหน' : 'ยางยืด', `${s}x${hasPullup ? '5–8' : '12–15'}`, 90, true, 'กดไหล่ลงห่างหู'),
+                makeEx(w, 'mon', 4, 'Lateral Raise + Band Pull-Apart', equipText, '3x15', 45, false, 'คุมไหล่ไม่ยัก')
+              ],
+              tue: [
+                makeEx(w, 'tue', 1, 'Bulgarian Split Squat', equipText, `${s}x${w <= 4 ? '6–8' : '8–10'}/ข้าง`, 90, true, 'ลงช้า 3 วิ ถีบส้นเท้าขึ้น'),
+                makeEx(w, 'tue', 2, 'Goblet / Bodyweight Squat', equipText, `${s}x${rep}`, 90, true, 'เปิดเข่าตามปลายเท้า'),
+                makeEx(w, 'tue', 3, 'Glute Bridge / Hip Thrust', equipText, '3x12–15', 60, false, 'บีบก้นค้างด้านบน 2 วิ'),
+                makeEx(w, 'tue', 4, 'Deadbug / Hollow Hold', 'ตัวเปล่า', '3x10–12', 45, true, 'กดหลังล่างแนบพื้น')
+              ],
+              wed: [makeEx(w, 'wed', 1, 'เดินเร็ว Zone 2 + ยืดเหยียด', 'ตัวเปล่า', '25–30 นาที', 0, true, 'ฟื้นตัวและคลายข้อต่อ')],
+              thu: [
+                makeEx(w, 'thu', 1, hasDB ? 'Strict DB Overhead Press' : 'Pike Push-up', equipText, `${s}x6–10`, 90, true, 'เกร็งก้นล็อกซี่โครง'),
+                makeEx(w, 'thu', 2, hasPullup ? 'Chin-up' : 'Straight-Arm Band Pulldown', hasPullup ? 'บาร์โหน' : 'ยางยืด', `${s}x10–15`, 75, true, 'ดึงด้วยปีกหลังเต็มระยะ'),
+                makeEx(w, 'thu', 3, 'Deficit / Incline Push-up', 'ที่วิดพื้น/ตัวเปล่า', '3x10–15', 75, false, 'กางศอก 45 องศา'),
+                makeEx(w, 'thu', 4, 'Face Pull / External Rotation', 'ยางยืด', '3x15–20', 45, true, 'ถนอมเส้นเอ็นข้อไหล่')
+              ],
+              fri: [
+                makeEx(w, 'fri', 1, hasDB ? 'Single-Leg / Staggered RDL' : 'Single-Leg Glute Bridge', equipText, `${s}x8–10/ข้าง`, 90, true, 'พับสะโพกหลังตรง ยืดแฮมสตริง'),
+                makeEx(w, 'fri', 2, 'Reverse Lunge', equipText, `${s}x8–10/ข้าง`, 75, true, 'คุมลำตัวตั้งตรง'),
+                makeEx(w, 'fri', 3, 'Calf Raise + Farmer Carry', equipText, '3x15 + เดิน 30 วิ', 60, false, 'สร้างความมั่นคงข้อเท้าและแกนกลาง')
+              ],
+              wknd: [makeEx(w, 'wknd', 1, 'พักเต็มที่ 1 วัน + คาร์ดิโอเบา 30 นาที', 'ตัวเปล่า', '1 วันพัก / 1 วัน Zone 2', 0, true, 'ฟื้นฟูสมบูรณ์')]
+            };
+          }
+        } else if (p.style === 'fullbody_3d') {
+          days = [
+            { id: 'mon', label: 'จันทร์', role: 'Full Body A', subtitle: 'Squat, Push & Pull', isTraining: true },
+            { id: 'wed', label: 'พุธ', role: 'Full Body B', subtitle: 'Hinge, Overhead & Core', isTraining: true },
+            { id: 'fri', label: 'ศุกร์', role: 'Full Body C', subtitle: 'Unilateral Power & Conditioning', isTraining: true },
+            { id: 'rest', label: 'วันพัก', role: 'Zone 2', subtitle: 'เดินเร็ว 25–30 นาที & ยืดเหยียด', isTraining: false }
+          ];
+          ramp = { mon: getDefaultRamp().tue, wed: getDefaultRamp().thu, fri: getDefaultRamp().fri };
+          benchMeta = [
+            { key: 'm1', label: 'Squat / Split Squat', short: 'Squat', unit: 'ครั้ง', targets: [8, 8, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15] },
+            { key: 'm2', label: 'Push-up', short: 'Push-up', unit: 'ครั้ง', targets: [8, 9, 10, 12, 12, 14, 15, 16, 17, 18, 19, 20] },
+            { key: 'm3', label: 'Row / Pull', short: 'Pull', unit: 'ครั้ง', targets: [8, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15, 15] },
+            { key: 'm4', label: 'Plank', short: 'Plank', unit: 'วิ', targets: [30, 40, 45, 50, 60, 65, 70, 75, 80, 90, 100, 120] }
+          ];
+          for (let w = 1; w <= 12; w++) {
+            const s = w <= 4 ? 3 : 4;
+            workouts[w] = {
+              mon: [
+                makeEx(w, 'mon', 1, 'Goblet / Bodyweight Squat', equipText, `${s}x8–12`, 90, true, 'ลงช้า 3 วิ ดันขึ้นมั่นคง'),
+                makeEx(w, 'mon', 2, 'Push-up (Tempo 3 วิ)', 'ที่วิดพื้น/ตัวเปล่า', `${s}x8–12`, 75, true, 'กางศอก 45 องศา'),
+                makeEx(w, 'mon', 3, hasDB ? 'Single-Arm DB Row' : 'Band Row', equipText, `${s}x10–12/ข้าง`, 75, true, 'บีบสะบัก 1 วิ'),
+                makeEx(w, 'mon', 4, 'Front Plank', 'ตัวเปล่า', '3x40–60 วิ', 45, false, 'เกร็งก้นและหน้าท้อง')
+              ],
+              wed: [
+                makeEx(w, 'wed', 1, hasDB ? 'Romanian Deadlift' : 'Single-Leg Glute Bridge', equipText, `${s}x8–12`, 90, true, 'พับสะโพกหลังตรง'),
+                makeEx(w, 'wed', 2, hasDB ? 'Strict Overhead Press' : 'Pike Push-up', equipText, `${s}x6–10`, 90, true, 'ไม่แอ่นหลังล่าง'),
+                makeEx(w, 'wed', 3, hasPullup ? 'Pull-up' : 'Band Lat Pulldown', hasPullup ? 'บาร์โหน' : 'ยางยืด', `${s}x10–15`, 75, true, 'กดไหล่ลงห่างหู'),
+                makeEx(w, 'wed', 4, 'Deadbug / Side Plank', 'ตัวเปล่า', '3x10/ข้าง', 45, false, 'คุมแกนกลางนิ่ง')
+              ],
+              fri: [
+                makeEx(w, 'fri', 1, 'Bulgarian Split Squat / Lunge', equipText, `${s}x8–10/ข้าง`, 90, true, 'สร้างสมดุลขาซ้าย-ขวา'),
+                makeEx(w, 'fri', 2, hasDB ? 'DB Floor Press' : 'Incline/Explosive Push-up', equipText, `${s}x8–12`, 75, true, 'คุมจังหวะลง-ขึ้น'),
+                makeEx(w, 'fri', 3, 'Band Pull-Apart + Woodchop', 'ยางยืด/ตัวเปล่า', '3x12–15', 45, true, 'เสริมความแข็งแรงไหล่และลำตัว')
+              ],
+              rest: [makeEx(w, 'rest', 1, 'เดินเร็ว Zone 2 + ยืดเหยียด', 'ตัวเปล่า', '25–30 นาที', 0, true, 'ช่วยฟื้นตัวและเพิ่มความฟิตหัวใจ')]
+            };
+          }
+        } else {
+          // Bodyweight / Minimal Home 4 days
+          days = [
+            { id: 'mon', label: 'จันทร์', role: 'Push & Core', subtitle: 'Chest, Shoulders & Abs', isTraining: true },
+            { id: 'tue', label: 'อังคาร', role: 'Legs & Agility', subtitle: 'Lower Power & Mobility', isTraining: true },
+            { id: 'wed', label: 'พุธ', role: 'พักฟื้น', subtitle: 'Walk & Stretch', isTraining: false },
+            { id: 'thu', label: 'พฤหัส', role: 'Pull & Posture', subtitle: 'Back, Rear Delt & Grip', isTraining: true },
+            { id: 'fri', label: 'ศุกร์', role: 'Athletic Mix', subtitle: 'Full-Body Conditioning', isTraining: true }
+          ];
+          ramp = getDefaultRamp();
+          benchMeta = [
+            { key: 'm1', label: 'Split Squat (ตัวเปล่า)', short: 'Split Squat', unit: 'ครั้ง', targets: [8, 9, 10, 12, 12, 14, 15, 16, 16, 18, 19, 20] },
+            { key: 'm2', label: 'Push-up', short: 'Push-up', unit: 'ครั้ง', targets: [8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 20, 22] },
+            { key: 'm3', label: 'Inverted / Band Row', short: 'Row', unit: 'ครั้ง', targets: [10, 10, 12, 12, 14, 15, 15, 16, 18, 18, 20, 20] },
+            { key: 'm4', label: 'Plank', short: 'Plank', unit: 'วิ', targets: [30, 40, 45, 55, 60, 70, 75, 85, 90, 100, 110, 120] }
+          ];
+          for (let w = 1; w <= 12; w++) {
+            const s = w <= 4 ? 3 : 4;
+            workouts[w] = {
+              mon: [
+                makeEx(w, 'mon', 1, 'Tempo Push-up (ลง 3 วิ)', 'ที่วิดพื้น/ตัวเปล่า', `${s}x8–15`, 75, true, 'กางศอก 45 องศา ตัวตรง'),
+                makeEx(w, 'mon', 2, 'Pike Push-up (เน้นไหล่)', 'ตัวเปล่า', `${s}x6–10`, 75, true, 'ส่งศีรษะเฉียงไปด้านหน้า'),
+                makeEx(w, 'mon', 3, 'Chair / Bench Dips', 'เก้าอี้มั่นคง', '3x10–12', 60, false, 'ไม่ปล่อยไหล่ห่อ'),
+                makeEx(w, 'mon', 4, 'Deadbug + Hollow Hold', 'ตัวเปล่า', '3x10–12', 45, true, 'กดหลังล่างติดพื้น')
+              ],
+              tue: [
+                makeEx(w, 'tue', 1, 'Bulgarian Split Squat (ตัวเปล่า)', 'เก้าอี้/ตัวเปล่า', `${s}x10–15/ข้าง`, 75, true, 'ลงช้า 3 วิ ถีบขึ้นแน่น'),
+                makeEx(w, 'tue', 2, 'Single-Leg Glute Bridge', 'ตัวเปล่า', `${s}x12–15/ข้าง`, 60, true, 'ค้างด้านบน 2 วิ'),
+                makeEx(w, 'tue', 3, 'Lateral Skater Hop (เบา-คุม)', 'ตัวเปล่า', '3x6–8/ข้าง', 60, true, 'ลงปลายเท้านิ่ม หยุดค้าง 1 วิ')
+              ],
+              wed: [makeEx(w, 'wed', 1, 'เดินเร็ว 25 นาที + ยืดเหยียด', 'ตัวเปล่า', '25–30 นาที', 0, true, 'ฟื้นฟูข้อต่อและกล้ามเนื้อ')],
+              thu: [
+                makeEx(w, 'thu', 1, hasPullup ? 'Pull-up / Negative Pull-up' : 'Band Lat Pulldown / Towel Row', hasPullup ? 'บาร์โหน' : 'ยางยืด/ผ้า', `${s}x10–15`, 75, true, 'ดึงศอกลงแนบข้างลำตัว'),
+                makeEx(w, 'thu', 2, 'Band Pull-Apart / Prone Y-T-W', 'ยางยืด/ตัวเปล่า', '3x15', 45, true, 'เปิดอกบีบสะบัก'),
+                makeEx(w, 'thu', 3, 'Superman Hold / Bird-Dog', 'ตัวเปล่า', '3x10/ข้าง', 45, true, 'เสริมความแข็งแรงหลังล่าง')
+              ],
+              fri: [
+                makeEx(w, 'fri', 1, 'Squat to Explosive Reach', 'ตัวเปล่า', `${s}x8–10`, 60, true, 'ถีบสะโพกขึ้นเร็ว'),
+                makeEx(w, 'fri', 2, 'Push-up to Shoulder Tap', 'ตัวเปล่า', `${s}x8–12`, 60, true, 'คุมสะโพกไม่ให้ส่าย'),
+                makeEx(w, 'fri', 3, 'Mountain Climber (คุมจังหวะ)', 'ตัวเปล่า', '3x30 วิ', 45, true, 'เกร็งหน้าท้องตลอด')
+              ]
+            };
+          }
+        }
+
+        const styleLabel = {
+          hybrid_javelin: 'Hybrid 4 มิติ + พุ่งแหลน',
+          upper_lower: 'Upper–Lower สมดุล 4 วัน',
+          fullbody_3d: 'Full-Body 3 วัน',
+          bodyweight_home: 'Bodyweight & Home 4 วัน'
+        }[p.style] || 'Hybrid 4 มิติ';
+
+        const goalLabel = {
+          fitness_power: 'รีดความฟิต & พลังระเบิด',
+          fat_loss: 'ลดไขมันแบบยั่งยืน',
+          lean_gain: 'เพิ่มกล้ามเนื้อ & ความแข็งแรง',
+          mobility_health: 'สุขภาพ & ความคล่องตัว'
+        }[p.goal] || '';
+
+        return {
+          programTitle: p.style === 'hybrid_javelin' ? 'Hybrid Athlete 12W' : `${p.name} • 12W Plan`,
+          planSource: `คำนวณอัตโนมัติ (${styleLabel})`,
+          coachSummary: `คำนวณสำหรับ ${p.name} (${p.weight} กก. / ${p.height} ซม. • BMI ${m.bmi}) เป้าหมาย: ${goalLabel} | RMR ~${m.rmr.toLocaleString()} kcal • TDEE ~${m.tdee.toLocaleString()} kcal • ตั้งเป้าพลังงานวันละ ~${m.kcal.toLocaleString()} kcal โปรตีน ${m.prot} ก. ปรับเวลามื้ออาหารให้เข้ากับตื่น ${p.wakeTime} น. ซ้อม ${p.workoutTime} น. นอน ${p.sleepTime} น.`,
+          waterTarget: m.water,
+          days,
+          ramp,
+          phases: getDefaultPhases(),
+          benchMeta,
+          rules: getDefaultRules(),
+          workouts,
+          nutrition: buildNutritionForProfile(p, m)
+        };
+      }
+
+      // =======================================================================
+      // 3. OPTIONAL GEMINI AI GENERATOR (SAFE WITH EXPONENTIAL BACKOFF)
+      // =======================================================================
+      async function fetchWithBackoff(url, options, maxRetries = 2) {
+        let delay = 1000;
+        for (let i = 0; i <= maxRetries; i++) {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if (i === maxRetries || (res.status !== 429 && res.status < 500)) throw new Error('API Error ' + res.status);
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+
+      async function generateWithGeminiAI(p) {
+        const m = calcMetrics(p);
+        const apiKey = ""; // Auto-provided in Canvas preview
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const equipAll = [...p.equipment, p.customEquip].filter(Boolean).join(', ') || 'น้ำหนักตัวเท่านั้น';
+        const prompt = [
+          `ออกแบบโปรแกรมฝึก 12 สัปดาห์และตารางโภชนาการภาษาไทยให้:`,
+          `ชื่อ: ${p.name} | เพศ: ${p.gender} | อายุ: ${p.age} | นน.: ${p.weight} กก. | สูง: ${p.height} ซม. | BMI: ${m.bmi}`,
+          `ตื่น: ${p.wakeTime} | ซ้อม: ${p.workoutTime} | นอน: ${p.sleepTime} (${m.sleepH} ชม.)`,
+          `เป้าหมาย: ${p.goal} | แนวทางอาหาร: ${p.diet} | จำนวนมื้อ: ${p.mealMode} มื้อ`,
+          `เป้าแคลอรี: ~${m.kcal} kcal/วัน (ห้ามต่ำกว่า ${Math.max(m.rmr, 1200)}) | โปรตีน: ${m.prot} ก./วัน`,
+          `รูปแบบฝึก: ${p.style} | อุปกรณ์ที่มี: ${equipAll}`,
+          `เงื่อนไข: ใช้อุปกรณ์ที่มีเท่านั้น แบ่ง 4–5 วันฝึก + วันพัก จัดท่าให้มีสมดุล Upper Push/Pull และ Lower พร้อมตั้งเวลาอาหารตรงกับเวลาตื่นและซ้อม`
+        ].join('\n');
+
+        const mealSchema = {
+          type: 'OBJECT',
+          properties: {
+            id: { type: 'STRING' }, time: { type: 'STRING' }, title: { type: 'STRING' },
+            macros: { type: 'STRING' }, menu: { type: 'STRING' }, note: { type: 'STRING' }
+          },
+          required: ['id', 'time', 'title', 'macros', 'menu', 'note']
+        };
+
+        const payload = {
+          systemInstruction: { parts: [{ text: 'คุณคือนักวิทยาศาสตร์การกีฬา ตอบกลับเป็น JSON ภาษาไทยกระชับ ถูกต้องตามหลักวิชาการและปลอดภัย' }] },
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                programTitle: { type: 'STRING' },
+                coachSummary: { type: 'STRING' },
+                days: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      id: { type: 'STRING' }, label: { type: 'STRING' }, role: { type: 'STRING' },
+                      subtitle: { type: 'STRING' }, isTraining: { type: 'BOOLEAN' },
+                      exercises: {
+                        type: 'ARRAY',
+                        items: {
+                          type: 'OBJECT',
+                          properties: {
+                            name: { type: 'STRING' }, equip: { type: 'STRING' },
+                            p1: { type: 'STRING' }, p2: { type: 'STRING' }, p3: { type: 'STRING' },
+                            rest: { type: 'NUMBER' }, express: { type: 'BOOLEAN' }, cue: { type: 'STRING' }
+                          },
+                          required: ['name', 'equip', 'p1', 'p2', 'p3', 'rest', 'express', 'cue']
+                        }
+                      }
+                    },
+                    required: ['id', 'label', 'role', 'subtitle', 'isTraining', 'exercises']
+                  }
+                },
+                nutritionHeavy: {
+                  type: 'OBJECT',
+                  properties: {
+                    kcal: { type: 'STRING' }, protein: { type: 'STRING' }, carbs: { type: 'STRING' }, fat: { type: 'STRING' },
+                    meals3: { type: 'ARRAY', items: mealSchema }, meals2: { type: 'ARRAY', items: mealSchema }
+                  },
+                  required: ['kcal', 'protein', 'carbs', 'fat', 'meals3', 'meals2']
+                },
+                nutritionRest: {
+                  type: 'OBJECT',
+                  properties: {
+                    kcal: { type: 'STRING' }, protein: { type: 'STRING' }, carbs: { type: 'STRING' }, fat: { type: 'STRING' },
+                    meals3: { type: 'ARRAY', items: mealSchema }, meals2: { type: 'ARRAY', items: mealSchema }
+                  },
+                  required: ['kcal', 'protein', 'carbs', 'fat', 'meals3', 'meals2']
+                },
+                rules: {
+                  type: 'ARRAY',
+                  items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, desc: { type: 'STRING' } }, required: ['title', 'desc'] }
+                }
+              },
+              required: ['programTitle', 'coachSummary', 'days', 'nutritionHeavy', 'nutritionRest', 'rules']
+            }
+          }
+        };
+
+        const res = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty AI text');
+        const ai = JSON.parse(text);
+
+        // Merge with reliable base structure
+        const base = buildSmartOfflinePlan(p);
+        const cleanDays = ai.days.map((d, i) => ({
+          id: (d.id || `d${i + 1}`).replace(/[^a-zA-Z0-9_]/g, '') || `d${i + 1}`,
+          label: d.label || `วันที่ ${i + 1}`,
+          role: d.role || 'ฝึก',
+          subtitle: d.subtitle || '',
+          isTraining: !!d.isTraining
+        }));
+
+        const workouts = {};
+        for (let w = 1; w <= 12; w++) {
+          workouts[w] = {};
+          ai.days.forEach((d, di) => {
+            const did = cleanDays[di].id;
+            workouts[w][did] = (d.exercises || []).map((ex, ei) => {
+              const target = w <= 4 ? ex.p1 : w <= 8 ? ex.p2 : ex.p3;
+              return makeEx(w, did, ei + 1, ex.name, ex.equip, target, Number(ex.rest) || 60, !!ex.express, ex.cue);
+            });
+          });
+        }
+
+        const ramp = {};
+        const defRamps = Object.values(getDefaultRamp());
+        cleanDays.forEach((d, idx) => {
+          if (d.isTraining) ramp[d.id] = defRamps[idx % defRamps.length];
+        });
+
+        return {
+          programTitle: ai.programTitle || base.programTitle,
+          planSource: 'สร้างด้วย Gemini AI เฉพาะบุคคล',
+          coachSummary: ai.coachSummary || base.coachSummary,
+          waterTarget: m.water,
+          days: cleanDays,
+          ramp,
+          phases: base.phases,
+          benchMeta: base.benchMeta,
+          rules: (ai.rules && ai.rules.length) ? ai.rules : base.rules,
+          workouts,
+          nutrition: {
+            heavy: ai.nutritionHeavy,
+            rest: ai.nutritionRest,
+            swaps: base.nutrition.swaps
+          }
+        };
+      }
+
+      // =======================================================================
+      // 4. APPLICATION STATE + STORAGE
+      // =======================================================================
+      let state = {
+        view: 'workout',
+        week: 1,
+        day: 'mon',
+        expressMode: false,
+        darkMode: false,
+        demoActive: false,
+        profile: JSON.parse(JSON.stringify(DEFAULT_PROFILE)),
+        plan: null,
+        rampChecks: {},
+        benchmarks: {},
+        nutrDay: 'heavy',
+        mealMode: 3,
+        water: 1.5,
+        checkedMeals: {},
+        timer: { seconds: 90, preset: 90, running: false, id: null }
+      };
+
+      let demoSnapshot = null;
+
+      function initBenchmarks(baseWeight) {
+        const b = {};
+        for (let w = 1; w <= 12; w++) {
+          b[w] = { weight: w === 1 ? Number(baseWeight) : null, readiness: null, m1: null, m2: null, m3: null, m4: null, agility: null };
+        }
+        return b;
+      }
+
+      function initDefaultState() {
+        state.profile = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+        state.plan = buildSmartOfflinePlan(state.profile);
+        state.plan.planSource = 'แผนมาตรฐาน Hybrid 4 มิติเริ่มต้น';
+        state.benchmarks = initBenchmarks(state.profile.weight);
+        state.rampChecks = {};
+        state.checkedMeals = {};
+        state.week = 1;
+        state.day = state.plan.days[0].id;
+        state.mealMode = state.profile.mealMode;
+        state.water = 1.5;
+      }
+
+      function saveState() {
+        if (state.demoActive) return;
+        try {
+          const toSave = {
+            version: 3,
+            week: state.week,
+            day: state.day,
+            expressMode: state.expressMode,
+            darkMode: state.darkMode,
+            profile: state.profile,
+            plan: state.plan,
+            rampChecks: state.rampChecks,
+            benchmarks: state.benchmarks,
+            nutrDay: state.nutrDay,
+            mealMode: state.mealMode,
+            water: state.water,
+            checkedMeals: state.checkedMeals
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !data.plan || !data.profile) return false;
+          state.week = data.week || 1;
+          state.day = data.day || data.plan.days[0].id;
+          state.expressMode = !!data.expressMode;
+          state.darkMode = !!data.darkMode;
+          state.profile = { ...DEFAULT_PROFILE, ...data.profile };
+          state.plan = data.plan;
+          state.rampChecks = data.rampChecks || {};
+          state.benchmarks = data.benchmarks || initBenchmarks(state.profile.weight);
+          state.nutrDay = data.nutrDay || 'heavy';
+          state.mealMode = data.mealMode || 3;
+          state.water = typeof data.water === 'number' ? data.water : 1.5;
+          state.checkedMeals = data.checkedMeals || {};
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // =======================================================================
+      // 5. HELPERS (ESCAPE, TOAST, STATS, TIMER SOUND)
+      // =======================================================================
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      async function playBeep() {
+        try {
+          if (window.Tone) {
+            await Tone.start();
+            const synth = new Tone.Synth().toDestination();
+            synth.triggerAttackRelease('C5', '8n');
+            setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 180);
+          }
+        } catch (e) {}
+      }
+
+      function getWeekStats(w) {
+        let total = 0, done = 0, custom = 0;
+        const wk = state.plan.workouts[w] || {};
+        state.plan.days.forEach(d => {
+          (wk[d.id] || []).forEach(ex => {
+            if (d.isTraining || ex.isCustom) {
+              total++;
+              if (ex.isCustom) custom++;
+              if (ex.status === 'done' || ex.status === 'express') done++;
+            }
+          });
+        });
+        return { total, done, custom, pct: total ? (done / total) * 100 : 0 };
+      }
+
+      function getOverallStats() {
+        let total = 0, done = 0, custom = 0;
+        for (let w = 1; w <= 12; w++) {
+          const s = getWeekStats(w);
+          total += s.total; done += s.done; custom += s.custom;
+        }
+        const baseW = Number(state.profile.weight) || 105;
+        let latestW = baseW, rSum = 0, rCnt = 0;
+        for (let w = 1; w <= 12; w++) {
+          const b = state.benchmarks[w];
+          if (b && b.weight !== null && !isNaN(b.weight)) latestW = Number(b.weight);
+          if (b && b.readiness !== null && !isNaN(b.readiness)) { rSum += Number(b.readiness); rCnt++; }
+        }
+        return { total, done, custom, pct: total ? (done / total) * 100 : 0, baseW, latestW, avgR: rCnt ? rSum / rCnt : null };
+      }
+
+      // =======================================================================
+      // 6. TIMER CONTROLS
+      // =======================================================================
+      function formatSec(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateTimerDisplay() {
+        const txt = formatSec(state.timer.seconds);
+        document.getElementById('headerTimerText').textContent = txt;
+        document.getElementById('timerDisplay').textContent = txt;
+        document.getElementById('btnTimerStart').textContent = state.timer.running ? 'หยุดชั่วคราว' : 'เริ่มจับเวลา';
+      }
+
+      function startTimer(customSec) {
+        if (typeof customSec === 'number') {
+          stopTimer();
+          state.timer.preset = customSec;
+          state.timer.seconds = customSec;
+        }
+        if (state.timer.seconds <= 0) state.timer.seconds = state.timer.preset;
+        if (state.timer.running) return;
+        state.timer.running = true;
+        document.getElementById('timerBar').classList.remove('hidden');
+        updateTimerDisplay();
+        state.timer.id = setInterval(() => {
+          state.timer.seconds--;
+          updateTimerDisplay();
+          if (state.timer.seconds <= 0) {
+            stopTimer();
+            playBeep();
+            showToast('⏰ หมดเวลาพักแล้ว! ลุยเซตต่อไปได้เลย');
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        state.timer.running = false;
+        if (state.timer.id) { clearInterval(state.timer.id); state.timer.id = null; }
+        updateTimerDisplay();
+      }
+
+      // =======================================================================
+      // 7. RENDER HEADER, NAVIGATION & VIEW 1 (WORKOUT)
+      // =======================================================================
+      function syncHeader() {
+        const p = state.profile;
+        document.getElementById('headerTitle').textContent = state.plan.programTitle;
+        document.getElementById('headerSub').textContent = `${p.name} • ${p.weight} กก. / ${p.height} ซม. • ตื่น ${p.wakeTime} • ซ้อม ${p.workoutTime}`;
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+        const activeEl = document.getElementById(`view-${viewName}`);
+        if (activeEl) activeEl.classList.remove('hidden');
+
+        // Desktop nav styling
+        document.querySelectorAll('.nav-desktop').forEach(btn => {
+          const on = btn.dataset.nav === viewName;
+          btn.className = `nav-desktop px-4 py-2.5 text-sm font-bold border-b-2 transition ${on ? 'border-tealbrand-500 text-teal-300' : 'border-transparent text-slate-400 hover:text-white'}`;
+        });
+        // Mobile nav styling
+        document.querySelectorAll('.nav-mobile').forEach(btn => {
+          const on = btn.dataset.nav === viewName;
+          btn.className = `nav-mobile flex flex-col items-center py-1 px-3 rounded-xl text-[11px] font-bold transition ${on ? 'text-tealbrand-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60' : 'text-slate-500 dark:text-slate-400'}`;
+        });
+
+        if (viewName === 'workout') renderWorkout();
+        if (viewName === 'dashboard') renderDashboard();
+        if (viewName === 'nutrition') renderNutrition();
+        if (viewName === 'guide') renderGuide();
+      }
+
+      function renderWorkout() {
+        const w = state.week;
+        if (!state.plan.days.some(d => d.id === state.day)) state.day = state.plan.days[0].id;
+        const d = state.day;
+
+        // Week Select & Phase Info
+        document.getElementById('weekSelect').value = String(w);
+        const phaseObj = w <= 4 ? state.plan.phases[0] : w <= 8 ? state.plan.phases[1] : state.plan.phases[2];
+        document.getElementById('phaseBadge').textContent = phaseObj.code;
+        document.getElementById('phaseTitle').textContent = phaseObj.sub;
+
+        const wStat = getWeekStats(w);
+        document.getElementById('weekProgressLabel').textContent = `${wStat.done} / ${wStat.total} ท่า (${wStat.pct.toFixed(0)}%)`;
+        document.getElementById('weekProgressBar').style.width = `${wStat.pct.toFixed(1)}%`;
+
+        // Day Pills
+        const pillsEl = document.getElementById('dayPills');
+        pillsEl.innerHTML = state.plan.days.map(dayObj => {
+          const active = dayObj.id === d;
+          const list = (state.plan.workouts[w] && state.plan.workouts[w][dayObj.id]) || [];
+          const doneCnt = list.filter(x => x.status === 'done' || x.status === 'express').length;
+          const allDone = list.length > 0 && doneCnt === list.length;
+          return `
+            <button type="button" data-day="${dayObj.id}" class="day-pill shrink-0 px-3.5 py-2 rounded-2xl border text-left transition active:scale-95 ${
+              active
+                ? 'bg-navy-900 dark:bg-tealbrand-600 text-white border-navy-900 dark:border-tealbrand-600 shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold">${esc(dayObj.label)}</span>
+                ${allDone ? '<span class="text-[10px]">✅</span>' : ''}
+              </div>
+              <div class="text-[11px] ${active ? 'text-teal-200 dark:text-teal-100' : 'text-slate-500 dark:text-slate-400'} font-semibold">${esc(dayObj.role)}</div>
+            </button>
+          `;
+        }).join('');
+        pillsEl.querySelectorAll('.day-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.day = btn.dataset.day;
+            saveState();
+            renderWorkout();
+          });
+        });
+
+        // Day Heading & Express Toggle
+        const dayMeta = state.plan.days.find(x => x.id === d) || state.plan.days[0];
+        document.getElementById('dayHeading').textContent = `${dayMeta.label} — ${dayMeta.role}`;
+        document.getElementById('daySubheading').textContent = dayMeta.subtitle;
+
+        const expBtn = document.getElementById('btnExpressToggle');
+        expBtn.className = state.expressMode
+          ? 'px-3 py-2 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500 shadow-sm active:scale-95 transition'
+          : 'px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 active:scale-95 transition';
+        expBtn.textContent = state.expressMode ? '⚡ โหมด 30 นาที: เปิด' : '⚡ โหมด 30 นาที';
+
+        // RAMP Warm-up Card
+        const rampItems = state.plan.ramp[d];
+        const rampCard = document.getElementById('rampCard');
+        if (rampItems && rampItems.length) {
+          rampCard.classList.remove('hidden');
+          let rDone = 0;
+          rampItems.forEach((_, idx) => { if (state.rampChecks[`${w}_${d}_${idx}`]) rDone++; });
+          document.getElementById('rampCount').textContent = `(${rDone}/${rampItems.length})`;
+          const rampBody = document.getElementById('rampBody');
+          rampBody.innerHTML = rampItems.map((it, idx) => {
+            const key = `${w}_${d}_${idx}`;
+            const checked = !!state.rampChecks[key];
+            return `
+              <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+                <input type="checkbox" data-ramp="${key}" ${checked ? 'checked' : ''} class="ramp-chk mt-0.5 w-4 h-4 rounded text-tealbrand-600" />
+                <div class="text-xs leading-relaxed ${checked ? 'line-through opacity-60' : ''}">
+                  <span class="font-bold text-slate-800 dark:text-slate-100">${esc(it.step)}:</span>
+                  <span class="text-slate-600 dark:text-slate-300"> ${esc(it.desc)}</span>
+                </div>
+              </label>
+            `;
+          }).join('');
+          rampBody.querySelectorAll('.ramp-chk').forEach(chk => {
+            chk.addEventListener('change', e => {
+              state.rampChecks[e.target.dataset.ramp] = e.target.checked;
+              saveState();
+              renderWorkout();
+            });
+          });
+        } else {
+          rampCard.classList.add('hidden');
+        }
+
+        // Exercise Cards
+        const listEl = document.getElementById('exerciseList');
+        let exList = (state.plan.workouts[w] && state.plan.workouts[w][d]) || [];
+        if (state.expressMode) exList = exList.filter(x => x.express || x.isCustom);
+
+        if (!exList.length) {
+          listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">ยังไม่มีท่าฝึกในวันนี้ กด "+ เพิ่มท่าเอง" เพื่อเพิ่มได้ครับ</div>`;
+          return;
+        }
+
+        listEl.innerHTML = exList.map((ex, idx) => {
+          const isDone = ex.status === 'done';
+          const isExp = ex.status === 'express';
+          const isSkip = ex.status === 'skip';
+          const borderCls = isDone
+            ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20'
+            : isExp
+              ? 'border-amber-300 dark:border-amber-800 bg-amber-50/30 dark:bg-amber-950/20'
+              : isSkip
+                ? 'border-slate-200 dark:border-slate-800 opacity-60'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+
+          return `
+            <div class="rounded-2xl p-4 border shadow-sm transition ${borderCls}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-tealbrand-600 dark:text-teal-400 font-display">#${idx + 1}</span>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white ${isDone ? 'line-through decoration-emerald-500/60' : ''}">${esc(ex.name)}</h3>
+                    ${ex.isCustom ? '<span class="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">เพิ่มเอง</span>' : ''}
+                    ${ex.express && state.expressMode ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">แกนหลัก 30 นาที</span>' : ''}
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 font-semibold">
+                    🎯 ${esc(ex.target)} <span class="text-slate-400 mx-1">•</span> 🧰 ${esc(ex.equip)}
+                  </p>
+                  ${ex.cue ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">💡 ${esc(ex.cue)}</p>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${ex.rest > 0 ? `<button type="button" data-rest="${ex.rest}" class="btn-rest px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950 text-[11px] font-bold text-slate-700 dark:text-teal-300 active:scale-95 transition">⏱ ${ex.rest}วิ</button>` : ''}
+                  ${ex.isCustom ? `<button type="button" data-del="${ex.id}" class="btn-del p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 text-xs" title="ลบท่านี้">🗑</button>` : ''}
+                </div>
+              </div>
+
+              <!-- Status Buttons -->
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                <button type="button" data-id="${ex.id}" data-st="${isDone ? 'todo' : 'done'}" class="btn-st flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                  isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                }">✅ ทำแล้ว</button>
+                <button type="button" data-id="${ex.id}" data-st="${isExp ? 'todo' : 'express'}" class="btn-st py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                  isExp ? 'bg-amber-500 text-white border-amber-500' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }">⚡ 30 นาที</button>
+                <button type="button" data-id="${ex.id}" data-st="${isSkip ? 'todo' : 'skip'}" class="btn-st py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                  isSkip ? 'bg-slate-600 text-white border-slate-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                }">⏭ ข้าม</button>
+              </div>
+
+              <!-- Quick Log Inputs -->
+              ${dayMeta.isTraining ? `
+                <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                  <input data-id="${ex.id}" data-field="actualSets" value="${esc(ex.actualSets)}" placeholder="เซตจริง" class="ex-inp px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <input data-id="${ex.id}" data-field="actualReps" value="${esc(ex.actualReps)}" placeholder="ครั้ง/เวลา" class="ex-inp px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <input data-id="${ex.id}" data-field="rpe" value="${esc(ex.rpe)}" placeholder="เหนื่อย 1-10" class="ex-inp px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Bind card actions
+        listEl.querySelectorAll('.btn-st').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.plan.workouts[w][d].find(x => x.id === btn.dataset.id);
+            if (!item) return;
+            item.status = btn.dataset.st;
+            saveState();
+            renderWorkout();
+          });
+        });
+        listEl.querySelectorAll('.btn-rest').forEach(btn => {
+          btn.addEventListener('click', () => startTimer(Number(btn.dataset.rest) || 60));
+        });
+        listEl.querySelectorAll('.btn-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.plan.workouts[w][d] = state.plan.workouts[w][d].filter(x => x.id !== btn.dataset.del);
+            saveState();
+            renderWorkout();
+            showToast('ลบท่าฝึกออกแล้ว');
+          });
+        });
+        listEl.querySelectorAll('.ex-inp').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const item = state.plan.workouts[w][d].find(x => x.id === e.target.dataset.id);
+            if (item) { item[e.target.dataset.field] = e.target.value; saveState(); }
+          });
+        });
+      }
+
+      // =======================================================================
+      // 8. VIEW 2: DASHBOARD & RESPONSIVE D3 CHARTS
+      // =======================================================================
+      function renderDashboard() {
+        const st = getOverallStats();
+        document.getElementById('kpiPct').textContent = `${st.pct.toFixed(1)}%`;
+        document.getElementById('kpiCount').textContent = `${st.done} / ${st.total} ท่า`;
+        document.getElementById('kpiWeight').innerHTML = `${st.latestW.toFixed(1)} <span class="text-xs font-semibold text-slate-400">กก.</span>`;
+        const diff = st.latestW - st.baseW;
+        document.getElementById('kpiWeightDiff').textContent = Math.abs(diff) < 0.05 ? `ตั้งต้น ${st.baseW.toFixed(1)} กก.` : `${diff > 0 ? '+' : ''}${diff.toFixed(1)} กก. จากตั้งต้น`;
+        document.getElementById('kpiReadiness').textContent = st.avgR !== null ? `${st.avgR.toFixed(1)} / 10` : '-';
+        document.getElementById('kpiCustom').textContent = String(st.custom);
+
+        // Phase Bars
+        const phaseRanges = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]];
+        document.getElementById('phaseBars').innerHTML = state.plan.phases.map((ph, idx) => {
+          let t = 0, dn = 0;
+          phaseRanges[idx].forEach(wk => { const s = getWeekStats(wk); t += s.total; dn += s.done; });
+          const pct = t ? (dn / t) * 100 : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold">${esc(ph.label)} — <span class="font-normal text-slate-500 dark:text-slate-400">${esc(ph.sub)}</span></span>
+                <span class="font-bold font-display">${pct.toFixed(0)}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r ${ph.color}" style="width: ${pct.toFixed(1)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Populate Benchmark Metric Select
+        const sel = document.getElementById('chartBenchMetric');
+        const prevVal = sel.value || 'm1';
+        sel.innerHTML = state.plan.benchMeta.map(bm => `<option value="${bm.key}">${esc(bm.label)} (${esc(bm.unit)})</option>`).join('');
+        sel.value = state.plan.benchMeta.some(b => b.key === prevVal) ? prevVal : 'm1';
+
+        // Table Header & Rows
+        const bm = state.plan.benchMeta;
+        document.getElementById('benchTableHead').innerHTML = `
+          <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <th class="py-2 px-2">สัปดาห์</th>
+            <th class="py-2 px-2 text-center">สำเร็จ</th>
+            <th class="py-2 px-2 text-center">นน.</th>
+            <th class="py-2 px-2 text-center">${esc(bm[0].short)}</th>
+            <th class="py-2 px-2 text-center">${esc(bm[1].short)}</th>
+            <th class="py-2 px-2 text-center">${esc(bm[2].short)}</th>
+            <th class="py-2 px-2 text-center">ความสด</th>
+            <th class="py-2 px-2 text-center">Agility</th>
+          </tr>
+        `;
+        const tbody = document.getElementById('benchTableBody');
+        tbody.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(w => {
+          const b = state.benchmarks[w] || {};
+          const ws = getWeekStats(w);
+          return `
+            <tr data-wk="${w}" class="bench-row hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition">
+              <td class="py-2 px-2 font-bold text-navy-900 dark:text-teal-300">W${w}</td>
+              <td class="py-2 px-2 text-center font-display font-bold">${ws.pct.toFixed(0)}%</td>
+              <td class="py-2 px-2 text-center font-display">${b.weight !== null && b.weight !== undefined ? b.weight : '-'}</td>
+              <td class="py-2 px-2 text-center font-display">${b.m1 ?? '-'}</td>
+              <td class="py-2 px-2 text-center font-display">${b.m2 ?? '-'}</td>
+              <td class="py-2 px-2 text-center font-display">${b.m3 ?? '-'}</td>
+              <td class="py-2 px-2 text-center font-display">${b.readiness ?? '-'}</td>
+              <td class="py-2 px-2 text-center font-display">${b.agility ?? '-'}</td>
+            </tr>
+          `;
+        }).join('');
+        tbody.querySelectorAll('.bench-row').forEach(tr => {
+          tr.addEventListener('click', () => openBenchModal(Number(tr.dataset.wk)));
+        });
+
+        drawAllCharts();
+      }
+
+      function drawAllCharts() {
+        if (!window.d3) return;
+        const axisClr = state.darkMode ? '#94A3B8' : '#64748B';
+        const gridClr = state.darkMode ? '#1E293B' : '#E2E8F0';
+
+        // 1. Completion Bar Chart
+        const c1 = document.getElementById('chartCompletion');
+        c1.innerHTML = '';
+        const w1 = Math.max(280, c1.clientWidth || 320), h1 = 200;
+        const m1 = { top: 12, right: 12, bottom: 26, left: 36 };
+        const svg1 = d3.select(c1).append('svg').attr('width', w1).attr('height', h1);
+        const data1 = Array.from({ length: 12 }, (_, i) => ({ w: `W${i + 1}`, pct: getWeekStats(i + 1).pct }));
+        const x1 = d3.scaleBand().domain(data1.map(d => d.w)).range([m1.left, w1 - m1.right]).padding(0.28);
+        const y1 = d3.scaleLinear().domain([0, 100]).range([h1 - m1.bottom, m1.top]);
+        svg1.append('g').attr('transform', `translate(0,${h1 - m1.bottom})`).call(d3.axisBottom(x1).tickSize(0)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg1.append('g').attr('transform', `translate(${m1.left},0)`).call(d3.axisLeft(y1).ticks(4).tickFormat(d => `${d}%`)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg1.selectAll('.domain').attr('stroke', gridClr);
+        svg1.selectAll('rect').data(data1).enter().append('rect')
+          .attr('x', d => x1(d.w)).attr('y', d => y1(d.pct))
+          .attr('width', x1.bandwidth()).attr('height', d => Math.max(2, y1(0) - y1(d.pct)))
+          .attr('rx', 5).attr('fill', '#14B8A6');
+
+        // 2. Benchmark Line Chart (Actual vs Target)
+        const c2 = document.getElementById('chartBenchmark');
+        c2.innerHTML = '';
+        const metricKey = document.getElementById('chartBenchMetric').value || 'm1';
+        const bmObj = state.plan.benchMeta.find(x => x.key === metricKey) || state.plan.benchMeta[0];
+        const w2 = Math.max(280, c2.clientWidth || 320), h2 = 215;
+        const m2 = { top: 14, right: 16, bottom: 26, left: 36 };
+        const svg2 = d3.select(c2).append('svg').attr('width', w2).attr('height', h2);
+        const targetPts = bmObj.targets.map((v, i) => ({ w: i + 1, v }));
+        const actualPts = Array.from({ length: 12 }, (_, i) => ({ w: i + 1, v: state.benchmarks[i + 1]?.[metricKey] })).filter(d => d.v !== null && d.v !== undefined && !isNaN(d.v));
+        const maxY2 = Math.max(10, d3.max(targetPts, d => d.v) || 10, d3.max(actualPts, d => d.v) || 0) * 1.15;
+        const x2 = d3.scaleLinear().domain([1, 12]).range([m2.left, w2 - m2.right]);
+        const y2 = d3.scaleLinear().domain([0, maxY2]).range([h2 - m2.bottom, m2.top]);
+        svg2.append('g').attr('transform', `translate(0,${h2 - m2.bottom})`).call(d3.axisBottom(x2).ticks(12).tickFormat(d => `W${d}`)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg2.append('g').attr('transform', `translate(${m2.left},0)`).call(d3.axisLeft(y2).ticks(5)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg2.selectAll('.domain').attr('stroke', gridClr);
+
+        const lineGen = d3.line().x(d => x2(d.w)).y(d => y2(d.v)).curve(d3.curveMonotoneX);
+        svg2.append('path').datum(targetPts).attr('fill', 'none').attr('stroke', '#94A3B8').attr('stroke-width', 2).attr('stroke-dasharray', '5,4').attr('d', lineGen);
+        if (actualPts.length) {
+          svg2.append('path').datum(actualPts).attr('fill', 'none').attr('stroke', '#0D9488').attr('stroke-width', 3).attr('d', lineGen);
+          svg2.selectAll('circle').data(actualPts).enter().append('circle').attr('cx', d => x2(d.w)).attr('cy', d => y2(d.v)).attr('r', 4.5).attr('fill', '#0D9488').attr('stroke', '#fff').attr('stroke-width', 1.5);
+        }
+
+        // 3. Readiness vs Agility Chart
+        const c3 = document.getElementById('chartReadiness');
+        c3.innerHTML = '';
+        const w3 = Math.max(280, c3.clientWidth || 320), h3 = 200;
+        const svg3 = d3.select(c3).append('svg').attr('width', w3).attr('height', h3);
+        const x3 = d3.scaleLinear().domain([1, 12]).range([m2.left, w3 - m2.right]);
+        const y3 = d3.scaleLinear().domain([0, 10]).range([h3 - m2.bottom, m2.top]);
+        svg3.append('g').attr('transform', `translate(0,${h3 - m2.bottom})`).call(d3.axisBottom(x3).ticks(12).tickFormat(d => `W${d}`)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg3.append('g').attr('transform', `translate(${m2.left},0)`).call(d3.axisLeft(y3).ticks(5)).selectAll('text').attr('fill', axisClr).style('font-size', '10px');
+        svg3.selectAll('.domain').attr('stroke', gridClr);
+        const rPts = Array.from({ length: 12 }, (_, i) => ({ w: i + 1, v: state.benchmarks[i + 1]?.readiness })).filter(d => d.v !== null && d.v !== undefined);
+        const aPts = Array.from({ length: 12 }, (_, i) => ({ w: i + 1, v: state.benchmarks[i + 1]?.agility })).filter(d => d.v !== null && d.v !== undefined);
+        const line3 = d3.line().x(d => x3(d.w)).y(d => y3(d.v)).curve(d3.curveMonotoneX);
+        if (rPts.length) {
+          svg3.append('path').datum(rPts).attr('fill', 'none').attr('stroke', '#14B8A6').attr('stroke-width', 2.5).attr('d', line3);
+          svg3.selectAll('.r-dot').data(rPts).enter().append('circle').attr('cx', d => x3(d.w)).attr('cy', d => y3(d.v)).attr('r', 4).attr('fill', '#14B8A6');
+        }
+        if (aPts.length) {
+          svg3.append('path').datum(aPts).attr('fill', 'none').attr('stroke', '#EA580C').attr('stroke-width', 2.5).attr('d', line3);
+          svg3.selectAll('.a-dot').data(aPts).enter().append('circle').attr('cx', d => x3(d.w)).attr('cy', d => y3(d.v)).attr('r', 4).attr('fill', '#EA580C');
+        }
+      }
+
+      // =======================================================================
+      // 9. VIEW 3: NUTRITION & VIEW 4: GUIDE
+      // =======================================================================
+      function renderNutrition() {
+        const p = state.profile;
+        const endT = minToTime(timeToMin(p.workoutTime) + 60);
+        document.getElementById('nutrSub').textContent = `ตื่น ${p.wakeTime} น. • ซ้อม ${p.workoutTime}–${endT} น. • นอน ${p.sleepTime} น.`;
+
+        const isHeavy = state.nutrDay === 'heavy';
+        document.getElementById('btnNutrHeavy').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${isHeavy ? 'bg-navy-900 dark:bg-tealbrand-600 text-white' : 'text-slate-600 dark:text-slate-300'}`;
+        document.getElementById('btnNutrRest').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isHeavy ? 'bg-navy-900 dark:bg-tealbrand-600 text-white' : 'text-slate-600 dark:text-slate-300'}`;
+
+        const cfg = isHeavy ? state.plan.nutrition.heavy : state.plan.nutrition.rest;
+        document.getElementById('macroKcal').textContent = cfg.kcal;
+        document.getElementById('macroProt').textContent = cfg.protein;
+        document.getElementById('macroCarb').textContent = cfg.carbs;
+        document.getElementById('macroFat').textContent = cfg.fat;
+
+        const m3 = state.mealMode === 3;
+        document.getElementById('btnMeal3').className = `py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition ${m3 ? 'bg-tealbrand-600 text-white border-tealbrand-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`;
+        document.getElementById('btnMeal2').className = `py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition ${!m3 ? 'bg-tealbrand-600 text-white border-tealbrand-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`;
+
+        const wt = Number(state.plan.waterTarget || 3.5).toFixed(1);
+        document.getElementById('waterTitle').textContent = `💧 ตัวนับน้ำดื่มวันนี้ (เป้าหมาย ${wt} ลิตร)`;
+        document.getElementById('waterSub').textContent = `คำนวณสำหรับน้ำหนักตัว ${p.weight} กก. (+ เกลือแร่ช่วงซ้อม)`;
+        document.getElementById('waterVal').textContent = `${state.water.toFixed(1)} ล.`;
+
+        const meals = m3 ? cfg.meals3 : cfg.meals2;
+        const mealListEl = document.getElementById('mealList');
+        mealListEl.innerHTML = (meals || []).map(ml => {
+          const chk = !!state.checkedMeals[ml.id];
+          return `
+            <label class="block rounded-2xl p-4 border cursor-pointer transition ${chk ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" data-mid="${esc(ml.id)}" ${chk ? 'checked' : ''} class="meal-chk mt-1 w-4 h-4 rounded text-tealbrand-600" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-xs font-extrabold text-tealbrand-700 dark:text-teal-300">${esc(ml.time)}</span>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(ml.macros)}</span>
+                  </div>
+                  <h4 class="text-sm font-extrabold mt-0.5 ${chk ? 'line-through opacity-60' : ''}">${esc(ml.title)}</h4>
+                  <p class="text-xs text-slate-700 dark:text-slate-200 mt-1 leading-relaxed">${esc(ml.menu)}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">💡 ${esc(ml.note)}</p>
+                </div>
+              </div>
+            </label>
+          `;
+        }).join('');
+        mealListEl.querySelectorAll('.meal-chk').forEach(c => {
+          c.addEventListener('change', e => {
+            state.checkedMeals[e.target.dataset.mid] = e.target.checked;
+            saveState();
+            renderNutrition();
+          });
+        });
+
+        document.getElementById('foodSwapsGrid').innerHTML = (state.plan.nutrition.swaps || []).map(sw => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">${esc(sw.name)}</p>
+              <span class="px-2 py-0.5 rounded-md bg-teal-100 dark:bg-teal-950 text-tealbrand-700 dark:text-teal-300 text-[10px] font-bold shrink-0">${esc(sw.tag)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-display">${esc(sw.stats)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderGuide() {
+        document.getElementById('planSourceLabel').textContent = state.plan.planSource || 'แผนส่วนตัว';
+        document.getElementById('coachSummaryText').textContent = state.plan.coachSummary || '';
+        document.getElementById('rulesHeading').textContent = `กฎเหล็กสำหรับ ${state.profile.name} (${state.profile.weight} กก. / ${state.profile.height} ซม.)`;
+        document.getElementById('rulesGrid').innerHTML = (state.plan.rules || []).map(r => `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+            <p class="font-bold text-navy-900 dark:text-teal-300">${esc(r.title)}</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${esc(r.desc)}</p>
+          </div>
+        `).join('');
+        document.getElementById('roadmapList').innerHTML = (state.plan.phases || []).map(ph => `
+          <div class="p-3.5 rounded-xl border-l-4 ${ph.border || 'border-tealbrand-500'} bg-slate-50 dark:bg-slate-800/60">
+            <p class="font-bold">${esc(ph.label)}: ${esc(ph.sub)}</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${esc(ph.desc)}</p>
+          </div>
+        `).join('');
+      }
+
+      // =======================================================================
+      // 10. MODALS LOGIC (PROFILE, BENCHMARK, CUSTOM EXERCISE, BACKUP)
+      // =======================================================================
+      let tempEquips = [];
+
+      function renderEquipChips() {
+        const box = document.getElementById('pEquipChips');
+        box.innerHTML = EQUIP_LIST.map(eq => {
+          const on = tempEquips.includes(eq);
+          return `<button type="button" data-eq="${esc(eq)}" class="eq-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+            on ? 'bg-tealbrand-600 text-white border-tealbrand-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+          }">${on ? '✓ ' : '+ '}${esc(eq)}</button>`;
+        }).join('');
+        box.querySelectorAll('.eq-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const v = b.dataset.eq;
+            tempEquips = tempEquips.includes(v) ? tempEquips.filter(x => x !== v) : [...tempEquips, v];
+            renderEquipChips();
+          });
+        });
+      }
+
+      function readProfileForm() {
+        return {
+          name: document.getElementById('pName').value.trim() || 'นักกีฬา',
+          gender: document.getElementById('pGender').value,
+          age: parseInt(document.getElementById('pAge').value, 10) || 25,
+          weight: parseFloat(document.getElementById('pWeight').value) || 70,
+          height: parseFloat(document.getElementById('pHeight').value) || 170,
+          wakeTime: document.getElementById('pWake').value || '06:00',
+          workoutTime: document.getElementById('pWork').value || '17:30',
+          sleepTime: document.getElementById('pSleep').value || '22:00',
+          goal: document.getElementById('pGoal').value,
+          diet: document.getElementById('pDiet').value,
+          mealMode: parseInt(document.getElementById('pMeals').value, 10) || 3,
+          customKcal: document.getElementById('pCustomKcal').value.trim(),
+          style: document.getElementById('pStyle').value,
+          activity: document.getElementById('pActivity').value,
+          equipment: [...tempEquips],
+          customEquip: document.getElementById('pCustomEquip').value.trim()
+        };
+      }
+
+      function updateLivePreview() {
+        const draft = readProfileForm();
+        const m = calcMetrics(draft);
+        document.getElementById('liveBmi').textContent = `BMI ${m.bmi} • นอน ${m.sleepH} ชม.`;
+        document.getElementById('liveRmr').textContent = m.rmr.toLocaleString();
+        document.getElementById('liveTdee').textContent = m.tdee.toLocaleString();
+        document.getElementById('liveKcal').textContent = m.kcal.toLocaleString();
+        document.getElementById('liveProt').textContent = `${m.prot} ก.`;
+
+        const warn = document.getElementById('liveWarn');
+        const msgs = [];
+        if (m.sleepH < 6) msgs.push('⚠️ เวลานอนต่ำกว่า 6 ชม./คืน แนะนำนอนเร็วขึ้นหรือหาจังหวะงีบสั้น 15–20 นาที');
+        if (m.clamped) msgs.push('⚠️ แคลอรีที่กรอกต่ำกว่า RMR ระบบปรับขึ้นให้อยู่ในระดับปลอดภัยแล้ว');
+        if (msgs.length) { warn.textContent = msgs.join(' | '); warn.classList.remove('hidden'); }
+        else warn.classList.add('hidden');
+      }
+
+      function openProfileModal() {
+        const p = state.profile;
+        document.getElementById('pName').value = p.name;
+        document.getElementById('pGender').value = p.gender;
+        document.getElementById('pAge').value = p.age;
+        document.getElementById('pWeight').value = p.weight;
+        document.getElementById('pHeight').value = p.height;
+        document.getElementById('pWake').value = p.wakeTime;
+        document.getElementById('pWork').value = p.workoutTime;
+        document.getElementById('pSleep').value = p.sleepTime;
+        document.getElementById('pGoal').value = p.goal;
+        document.getElementById('pDiet').value = p.diet;
+        document.getElementById('pMeals').value = String(p.mealMode);
+        document.getElementById('pCustomKcal').value = p.customKcal || '';
+        document.getElementById('pStyle').value = p.style;
+        document.getElementById('pActivity').value = p.activity;
+        document.getElementById('pCustomEquip').value = p.customEquip || '';
+        tempEquips = [...(p.equipment || [])];
+        renderEquipChips();
+        updateLivePreview();
+        document.getElementById('modalProfile').classList.remove('hidden');
+      }
+
+      function openBenchModal(weekNum) {
+        const b = state.benchmarks[weekNum] || {};
+        const bm = state.plan.benchMeta;
+        document.getElementById('modalBenchTitle').textContent = `บันทึกสถิติ Week ${weekNum}`;
+        document.getElementById('benchWeekNum').value = String(weekNum);
+        document.getElementById('benchWeight').value = b.weight ?? '';
+        document.getElementById('benchReadiness').value = b.readiness ?? '';
+        document.getElementById('lblBench1').textContent = `${bm[0].label} (${bm[0].unit})`;
+        document.getElementById('lblBench2').textContent = `${bm[1].label} (${bm[1].unit})`;
+        document.getElementById('lblBench3').textContent = `${bm[2].label} (${bm[2].unit})`;
+        document.getElementById('lblBench4').textContent = `${bm[3].label} (${bm[3].unit})`;
+        document.getElementById('benchM1').value = b.m1 ?? '';
+        document.getElementById('benchM2').value = b.m2 ?? '';
+        document.getElementById('benchM3').value = b.m3 ?? '';
+        document.getElementById('benchM4').value = b.m4 ?? '';
+        document.getElementById('benchAgility').value = b.agility ?? '';
+        document.getElementById('modalBench').classList.remove('hidden');
+      }
+
+      function applyNewPlan(newProfile, newPlan) {
+        state.profile = newProfile;
+        state.plan = newPlan;
+        state.week = 1;
+        state.day = newPlan.days[0].id;
+        state.mealMode = newProfile.mealMode;
+        state.rampChecks = {};
+        state.checkedMeals = {};
+        state.benchmarks = initBenchmarks(newProfile.weight);
+        state.demoActive = false;
+        demoSnapshot = null;
+        saveState();
+        syncHeader();
+        switchView('workout');
+      }
+
+      function copySummaryText() {
+        const st = getOverallStats();
+        const p = state.profile;
+        const txt = [
+          `=== ${state.plan.programTitle} (${p.name}) ===`,
+          `สรีระ: ${p.weight} กก. / ${p.height} ซม. | ตื่น ${p.wakeTime} | ซ้อม ${p.workoutTime}`,
+          `ความสม่ำเสมอรวม: ${st.pct.toFixed(1)}% (${st.done}/${st.total} ท่า)`,
+          `น้ำหนักล่าสุด: ${st.latestW.toFixed(1)} กก. | ความสดเฉลี่ย: ${st.avgR !== null ? st.avgR.toFixed(1) + '/10' : '-'}`,
+          `น้ำดื่มวันนี้: ${state.water.toFixed(1)} / ${Number(state.plan.waterTarget).toFixed(1)} ลิตร`
+        ].join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 คัดลอกสรุปผลเรียบร้อย');
+        } catch (e) {
+          showToast('ไม่สามารถคัดลอกได้');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =======================================================================
+      // 11. BIND EVENTS & BOOT
+      // =======================================================================
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.nav));
+        });
+
+        // Theme Toggle
+        document.getElementById('btnTheme').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          document.documentElement.classList.toggle('dark', state.darkMode);
+          document.getElementById('iconSun').classList.toggle('hidden', !state.darkMode);
+          document.getElementById('iconMoon').classList.toggle('hidden', state.darkMode);
+          saveState();
+          if (state.view === 'dashboard') drawAllCharts();
+        });
+
+        // Rest Timer
+        document.getElementById('btnToggleTimerBar').addEventListener('click', () => {
+          document.getElementById('timerBar').classList.toggle('hidden');
+        });
+        document.getElementById('btnTimerClose').addEventListener('click', () => {
+          document.getElementById('timerBar').classList.add('hidden');
+        });
+        document.getElementById('btnTimerStart').addEventListener('click', () => {
+          if (state.timer.running) stopTimer(); else startTimer();
+        });
+        document.getElementById('btnTimerReset').addEventListener('click', () => {
+          stopTimer(); state.timer.seconds = state.timer.preset; updateTimerDisplay();
+        });
+        document.querySelectorAll('.timer-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopTimer();
+            state.timer.preset = Number(btn.dataset.preset);
+            state.timer.seconds = state.timer.preset;
+            updateTimerDisplay();
+          });
+        });
+
+        // Week Select & Arrows
+        const weekSel = document.getElementById('weekSelect');
+        weekSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join('');
+        weekSel.addEventListener('change', e => { state.week = Number(e.target.value); saveState(); renderWorkout(); });
+        document.getElementById('btnPrevWeek').addEventListener('click', () => { if (state.week > 1) { state.week--; saveState(); renderWorkout(); } });
+        document.getElementById('btnNextWeek').addEventListener('click', () => { if (state.week < 12) { state.week++; saveState(); renderWorkout(); } });
+
+        // Express Toggle & RAMP Accordion
+        document.getElementById('btnExpressToggle').addEventListener('click', () => {
+          state.expressMode = !state.expressMode;
+          saveState();
+          renderWorkout();
+          showToast(state.expressMode ? '⚡ เปิดโหมดฉุกเฉิน 30 นาทีแล้ว' : 'กลับสู่โปรแกรมเต็ม');
+        });
+        document.getElementById('btnToggleRamp').addEventListener('click', () => {
+          document.getElementById('rampBody').classList.toggle('hidden');
+          document.getElementById('rampChevron').classList.toggle('rotate-180');
+        });
+
+        // Custom Exercise Modal
+        const mCustom = document.getElementById('modalCustomEx');
+        document.getElementById('btnOpenCustomEx').addEventListener('click', () => mCustom.classList.remove('hidden'));
+        document.getElementById('btnCloseCustomEx').addEventListener('click', () => mCustom.classList.add('hidden'));
+        document.getElementById('btnCancelCustomEx').addEventListener('click', () => mCustom.classList.add('hidden'));
+        document.getElementById('formCustomEx').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('customExName').value.trim();
+          const equip = document.getElementById('customExEquip').value.trim() || 'ตัวเปล่า';
+          const rest = parseInt(document.getElementById('customExRest').value, 10) || 60;
+          const target = document.getElementById('customExTarget').value.trim();
+          const cue = document.getElementById('customExCue').value.trim();
+          const allWeeks = document.getElementById('customExAllWeeks').checked;
+          const endW = allWeeks ? 12 : state.week;
+          for (let w = state.week; w <= endW; w++) {
+            if (!state.plan.workouts[w][state.day]) state.plan.workouts[w][state.day] = [];
+            const ex = makeEx(w, state.day, Date.now() + w, name, equip, target, rest, true, cue);
+            ex.isCustom = true;
+            state.plan.workouts[w][state.day].push(ex);
+          }
+          e.target.reset();
+          mCustom.classList.add('hidden');
+          saveState();
+          renderWorkout();
+          showToast(allWeeks ? `เพิ่ม "${name}" ถึง Week 12 แล้ว` : `เพิ่ม "${name}" เรียบร้อย`);
+        });
+
+        // Benchmark Modal & Demo
+        const mBench = document.getElementById('modalBench');
+        document.getElementById('btnLogWeekBench').addEventListener('click', () => openBenchModal(state.week));
+        document.getElementById('btnCloseBench').addEventListener('click', () => mBench.classList.add('hidden'));
+        document.getElementById('btnCancelBench').addEventListener('click', () => mBench.classList.add('hidden'));
+        document.getElementById('formBench').addEventListener('submit', e => {
+          e.preventDefault();
+          const w = Number(document.getElementById('benchWeekNum').value);
+          const numOrNull = id => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
+          state.benchmarks[w] = {
+            weight: numOrNull('benchWeight'),
+            readiness: numOrNull('benchReadiness'),
+            m1: numOrNull('benchM1'),
+            m2: numOrNull('benchM2'),
+            m3: numOrNull('benchM3'),
+            m4: numOrNull('benchM4'),
+            agility: numOrNull('benchAgility')
+          };
+          mBench.classList.add('hidden');
+          saveState();
+          renderDashboard();
+          showToast(`อัปเดตสถิติ Week ${w} แล้ว`);
+        });
+        document.getElementById('chartBenchMetric').addEventListener('change', drawAllCharts);
+        document.getElementById('btnToggleDemo').addEventListener('click', () => {
+          state.demoActive = !state.demoActive;
+          const btn = document.getElementById('btnToggleDemo');
+          if (state.demoActive) {
+            demoSnapshot = { workouts: JSON.parse(JSON.stringify(state.plan.workouts)), benchmarks: JSON.parse(JSON.stringify(state.benchmarks)) };
+            const baseW = Number(state.profile.weight) || 105;
+            for (let w = 1; w <= 6; w++) {
+              state.benchmarks[w] = {
+                weight: +(baseW - (w - 1) * 0.4).toFixed(1),
+                readiness: +(6.8 + (w % 3) * 0.7).toFixed(1),
+                m1: state.plan.benchMeta[0].targets[w - 1],
+                m2: state.plan.benchMeta[1].targets[w - 1],
+                m3: state.plan.benchMeta[2].targets[w - 1],
+                m4: state.plan.benchMeta[3].targets[w - 1],
+                agility: +(5.8 + (w - 1) * 0.6).toFixed(1)
+              };
+              if (w <= 5) {
+                state.plan.days.filter(d => d.isTraining).forEach((d, di) => {
+                  (state.plan.workouts[w][d.id] || []).forEach((ex, ei) => {
+                    ex.status = (w === 5 && di === 1 && ei > 1) ? 'todo' : 'done';
+                  });
+                });
+              }
+            }
+            btn.textContent = 'ออกจากตัวอย่าง (คืนข้อมูลจริง)';
+            showToast('กำลังแสดงกราฟตัวอย่าง (ไม่ทับข้อมูลจริง)');
+          } else {
+            if (demoSnapshot) {
+              state.plan.workouts = demoSnapshot.workouts;
+              state.benchmarks = demoSnapshot.benchmarks;
+              demoSnapshot = null;
+            }
+            btn.textContent = 'ลองดูกราฟตัวอย่าง (Demo)';
+            showToast('กลับสู่ข้อมูลจริงของคุณแล้ว');
+          }
+          renderDashboard();
+        });
+
+        // Nutrition Controls
+        document.getElementById('btnNutrHeavy').addEventListener('click', () => { state.nutrDay = 'heavy'; saveState(); renderNutrition(); });
+        document.getElementById('btnNutrRest').addEventListener('click', () => { state.nutrDay = 'rest'; saveState(); renderNutrition(); });
+        document.getElementById('btnMeal3').addEventListener('click', () => { state.mealMode = 3; saveState(); renderNutrition(); });
+        document.getElementById('btnMeal2').addEventListener('click', () => { state.mealMode = 2; saveState(); renderNutrition(); });
+        document.getElementById('btnWaterPlus').addEventListener('click', () => { state.water = Math.min(8, +(state.water + 0.5).toFixed(1)); saveState(); renderNutrition(); });
+        document.getElementById('btnWaterMinus').addEventListener('click', () => { state.water = Math.max(0, +(state.water - 0.5).toFixed(1)); saveState(); renderNutrition(); });
+
+        // Profile Modal & Generators
+        const mProf = document.getElementById('modalProfile');
+        document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
+        document.getElementById('btnOpenProfileFromGuide').addEventListener('click', openProfileModal);
+        document.getElementById('btnCloseProfile').addEventListener('click', () => mProf.classList.add('hidden'));
+        document.getElementById('profileFormWrap').addEventListener('input', updateLivePreview);
+        document.getElementById('profileFormWrap').addEventListener('change', updateLivePreview);
+
+        // Instant Offline Smart Plan (100% reliable)
+        document.getElementById('btnApplySmartPlan').addEventListener('click', () => {
+          const newP = readProfileForm();
+          const newPlan = buildSmartOfflinePlan(newP);
+          applyNewPlan(newP, newPlan);
+          mProf.classList.add('hidden');
+          showToast(`⚡ คำนวณแผนและตารางอาหารให้ ${newP.name} เรียบร้อย!`);
+        });
+
+        // Gemini AI Plan (with automatic fallback)
+        document.getElementById('btnApplyAIPlan').addEventListener('click', async () => {
+          const newP = readProfileForm();
+          mProf.classList.add('hidden');
+          const loader = document.getElementById('aiLoader');
+          loader.classList.remove('hidden');
+          try {
+            const aiPlan = await generateWithGeminiAI(newP);
+            applyNewPlan(newP, aiPlan);
+            showToast(`✨ AI สร้างแผนเฉพาะตัวให้ ${newP.name} เสร็จแล้ว!`);
+          } catch (err) {
+            const fallback = buildSmartOfflinePlan(newP);
+            applyNewPlan(newP, fallback);
+            showToast('⚡ คำนวณแผนด้วยสูตรวิทยาศาสตร์ออฟไลน์ให้เรียบร้อยครับ');
+          } finally {
+            loader.classList.add('hidden');
+          }
+        });
+
+        // Guide Backup / Export / Import / Reset
+        document.getElementById('btnCopyReport').addEventListener('click', copySummaryText);
+        document.getElementById('btnPrint').addEventListener('click', () => window.print());
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+          saveState();
+          const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
+          const blob = new Blob([raw], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `hybrid_plan_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('💾 ดาวน์โหลดไฟล์สำรอง (.json) สำเร็จ');
+        });
+        document.getElementById('btnImportJSON').addEventListener('click', () => document.getElementById('inputImportJSON').click());
+        document.getElementById('inputImportJSON').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !parsed.plan || !parsed.profile) throw new Error('bad file');
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+              loadState();
+              syncHeader();
+              switchView(state.view);
+              showToast('📂 กู้คืนข้อมูลสำรองสำเร็จ!');
+            } catch (err) {
+              showToast('ไฟล์สำรองไม่ถูกต้อง');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        const mReset = document.getElementById('modalReset');
+        document.getElementById('btnOpenReset').addEventListener('click', () => mReset.classList.remove('hidden'));
+        document.getElementById('btnCancelReset').addEventListener('click', () => mReset.classList.add('hidden'));
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          mReset.classList.add('hidden');
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          initDefaultState();
+          syncHeader();
+          switchView('workout');
+          showToast('รีเซ็ตกลับเป็นแผนเริ่มต้นแล้ว');
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.view === 'dashboard') drawAllCharts();
+        });
+      }
+
+      // Boot on Window Load
+      window.addEventListener('load', () => {
+        const loaded = loadState();
+        if (!loaded) initDefaultState();
+        if (state.darkMode) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('iconSun').classList.remove('hidden');
+          document.getElementById('iconMoon').classList.add('hidden');
+        }
+        syncHeader();
+        bindEvents();
+        updateTimerDisplay();
+        switchView('workout');
+      });
+    })();
+  </script>
+</body>
+</html>
